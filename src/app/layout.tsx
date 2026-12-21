@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Archivo, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/layout/header';
@@ -7,6 +8,7 @@ import { QuickContact } from '@/components/layout/quick-contact';
 import { WhatsAppButton } from '@/components/layout/whatsapp-button';
 import { siteConfig } from '@/config/site';
 import { buildCatalogMenu } from '@/lib/catalog/menu';
+import { buildOrganizationSchema, buildWebsiteSchema } from '@/lib/seo';
 
 const archivo = Archivo({
   variable: '--font-archivo',
@@ -21,8 +23,6 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: 'swap',
   weight: ['400', '500', '600', '700'],
 });
-
-import { buildOrganizationSchema, buildWebsiteSchema } from '@/lib/seo';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -68,6 +68,12 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  verification: {
+    google: 'G7Q_wTEG_iC6lOlDGclfkXsH7bxMnsV1Xe2IMcj0JOc',
+    other: {
+      'msvalidate.01': 'E1E64F0FCCFA9615FDB6815A1B0F07BF',
+    },
+  },
   category: 'Industrial Automation, Gas Turbines & Engineering Supply',
 };
 
@@ -81,6 +87,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${archivo.variable} ${ibmPlexMono.variable}`}>
       <body className="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased">
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-M2STXM72"
+          strategy="afterInteractive"
+        />
+        <Script id="gtm-datalayer-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema).replace(/</g, '\\u003c') }}
