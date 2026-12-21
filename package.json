@@ -3,9 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/reassemble-catalog.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/reassemble-catalog.mjs",
     "build": "next build",
+    "prestart": "node scripts/reassemble-catalog.mjs",
     "start": "next start",
+    "catalog:chunk": "node scripts/chunk-catalog.mjs",
+    "catalog:reassemble": "node scripts/reassemble-catalog.mjs",
     "lint": "eslint"
   },
   "dependencies": {

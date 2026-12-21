@@ -1,0 +1,23 @@
+{
+  "file": "catalog.db",
+  "totalBytes": 68186112,
+  "chunkSize": 20971520,
+  "parts": [
+    {
+      "name": "catalog.db.part00",
+      "bytes": 20971520
+    },
+    {
+      "name": "catalog.db.part01",
+      "bytes": 20971520
+    },
+    {
+      "name": "catalog.db.part02",
+      "bytes": 20971520
+    },
+    {
+      "name": "catalog.db.part03",
+      "bytes": 5271552
+    }
+  ]
+}

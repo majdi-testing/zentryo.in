@@ -42,3 +42,8 @@ next-env.d.ts
 
 # dev logs
 dev.log
+
+# reassembled SQLite catalog (stored as <=20MB chunks in data/catalog-chunks/)
+data/catalog.db
+data/catalog.db-wal
+data/catalog.db-shm
