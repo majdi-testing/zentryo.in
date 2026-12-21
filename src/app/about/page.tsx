@@ -57,7 +57,7 @@ export default async function AboutPage() {
     name: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.url,
-    logo: `${siteConfig.url}/images/og-image.jpg`,
+    logo: `${siteConfig.url}/logo.png`,
     foundingDate: '2000',
     address: {
       '@type': 'PostalAddress',

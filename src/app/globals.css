@@ -53,21 +53,31 @@
   --color-steel-800: #282724;
   --color-steel-900: #181715;
 
-  /* Mapped brand crimson ramp for any legacy accent references */
-  --color-cyan-50: #fcf2f2;
-  --color-cyan-100: #f9e1e2;
-  --color-cyan-200: #f2c3c5;
-  --color-cyan-300: #e59396;
-  --color-cyan-400: #d6454b;
-  --color-cyan-500: #c4161c;
-  --color-cyan-600: #a61217;
-  --color-cyan-700: #8a0f13;
-  --color-cyan-800: #6e0c10;
-  --color-cyan-900: #54090c;
+  /* Mapped brand accent ramp (dynamically themeable via ColorProvider) */
+  --color-cyan-50: var(--c-cyan-50);
+  --color-cyan-100: var(--c-cyan-100);
+  --color-cyan-200: var(--c-cyan-200);
+  --color-cyan-300: var(--c-cyan-300);
+  --color-cyan-400: var(--c-cyan-400);
+  --color-cyan-500: var(--c-cyan-500);
+  --color-cyan-600: var(--c-cyan-600);
+  --color-cyan-700: var(--c-cyan-700);
+  --color-cyan-800: var(--c-cyan-800);
+  --color-cyan-900: var(--c-cyan-900);
   --color-white: #ffffff;
 }
 
 :root {
+  --c-cyan-50: #fcf2f2;
+  --c-cyan-100: #f9e1e2;
+  --c-cyan-200: #f2c3c5;
+  --c-cyan-300: #e59396;
+  --c-cyan-400: #d6454b;
+  --c-cyan-500: #c4161c;
+  --c-cyan-600: #a61217;
+  --c-cyan-700: #8a0f13;
+  --c-cyan-800: #6e0c10;
+  --c-cyan-900: #54090c;
   --background: #f2f1ec;
   --foreground: #1a1c20;
   --surface: #ffffff;
@@ -111,7 +121,7 @@ body {
 }
 
 ::selection {
-  background: #c4161c;
+  background: var(--accent);
   color: #ffffff;
 }
 
@@ -727,7 +737,7 @@ body {
 }
 .field-control:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(196, 22, 28, 0.16);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 textarea.field-control {
   height: auto;

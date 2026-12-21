@@ -7,12 +7,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Premier global supplier of industrial engineering components, automation systems, and OEM parts.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#0a1f42',
+    background_color: '#f2f1ec',
+    theme_color: '#111316',
     icons: [
-      { src: '/images/favicon-icon-main.png', sizes: '32x32', type: 'image/png' },
-      { src: '/images/favicon-icon-main.png', sizes: '192x192', type: 'image/png' },
-      { src: '/images/favicon-icon-main.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
 }

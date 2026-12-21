@@ -26,10 +26,10 @@ export function Footer() {
             <div>
               <Link href="/" className="inline-block bg-white px-3.5 py-2.5 border border-[#2d323b]">
                 <Image
-                  src="/images/logo-main.png"
+                  src="/logo.png"
                   alt="ZENTRYO"
-                  width={168}
-                  height={46}
+                  width={178}
+                  height={48}
                   className="h-9 w-auto object-contain"
                 />
               </Link>

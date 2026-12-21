@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { QuickContact } from '@/components/layout/quick-contact';
 import { WhatsAppButton } from '@/components/layout/whatsapp-button';
+import { ColorProvider } from '@/providers/color-provider';
 import { siteConfig } from '@/config/site';
 import { buildCatalogMenu } from '@/lib/catalog/menu';
 import { buildOrganizationSchema, buildWebsiteSchema } from '@/lib/seo';
@@ -53,9 +54,16 @@ export const metadata: Metadata = {
     images: [siteConfig.ogImage],
   },
   icons: {
-    icon: { url: '/images/favicon-icon-main.png', type: 'image/png', sizes: '32x32' },
-    shortcut: '/images/favicon-icon-main.png',
-    apple: '/images/favicon-icon-main.png',
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   robots: {
     index: true,
@@ -113,13 +121,15 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         >
           Skip to content
         </a>
-        <Header catalogMenu={catalogMenu} />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        <QuickContact />
-        <WhatsAppButton />
+        <ColorProvider>
+          <Header catalogMenu={catalogMenu} />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+          <QuickContact />
+          <WhatsAppButton />
+        </ColorProvider>
       </body>
     </html>
   );

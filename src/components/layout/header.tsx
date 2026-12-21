@@ -8,6 +8,7 @@ import { Menu, X, Phone, Mail, ChevronDown, ArrowUpRight, MapPin } from 'lucide-
 import { cn } from '@/lib/utils';
 import { siteInfo } from '@/constants/navigation';
 import { LiveSearch } from '@/components/search/live-search';
+import { ColorPicker } from '@/components/ui/color-picker';
 import type { CatalogMenuData, CatalogMenuSection } from '@/lib/catalog/menu';
 
 type MegaKey = 'products' | 'brands';
@@ -141,10 +142,10 @@ export function Header({ catalogMenu }: { catalogMenu: CatalogMenuData }) {
             aria-label="Zentryo home"
           >
             <Image
-              src="/images/logo-main.png"
+              src="/logo.png"
               alt="ZENTRYO"
-              width={170}
-              height={46}
+              width={178}
+              height={48}
               className="h-9 sm:h-10 w-auto object-contain"
               priority
             />
@@ -283,24 +284,28 @@ export function Header({ catalogMenu }: { catalogMenu: CatalogMenuData }) {
             })}
           </nav>
 
-          {/* Desktop Live Search + RFQ Button */}
-          <div className="hidden lg:flex items-center gap-2.5 flex-1 max-w-[420px] xl:pl-4 xl:border-l border-border">
+          {/* Desktop Live Search + Color Picker + RFQ Button */}
+          <div className="hidden lg:flex items-center gap-2 flex-1 max-w-[460px] xl:pl-4 xl:border-l border-border">
             <LiveSearch variant="header" placeholder="Search part number or brand..." />
+            <ColorPicker />
             <Link href="/rfq" className="btn-primary h-10 px-4 text-xs shrink-0 whitespace-nowrap">
               RFQ <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          {/* Mobile Hamburger */}
-          <button
-            type="button"
-            className="xl:hidden self-center h-10 w-10 inline-flex items-center justify-center border border-border bg-surface text-primary shrink-0"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Mobile Color Picker + Hamburger */}
+          <div className="xl:hidden flex items-center gap-2 self-center shrink-0">
+            <ColorPicker className="lg:hidden" />
+            <button
+              type="button"
+              className="h-10 w-10 inline-flex items-center justify-center border border-border bg-surface text-primary shrink-0"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
