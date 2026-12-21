@@ -16,7 +16,7 @@ export default function ContactPage() {
     '@type': 'Organization',
     name: siteConfig.name,
     url: siteConfig.url,
-    logo: `${siteConfig.url}/images/og-image.jpg`,
+    logo: `${siteConfig.url}/logo.png`,
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: siteConfig.contact.phone,

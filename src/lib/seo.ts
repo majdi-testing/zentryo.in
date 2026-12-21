@@ -102,7 +102,9 @@ export function buildOrganizationSchema() {
     url: siteConfig.url,
     logo: {
       '@type': 'ImageObject',
-      url: absoluteUrl('/images/logo-main.png'),
+      url: absoluteUrl('/logo.png'),
+      width: 1200,
+      height: 324,
       caption: `${siteConfig.name} logo`,
     },
     image: absoluteUrl(siteConfig.ogImage),
