@@ -10,6 +10,7 @@ declare module 'lucide-react' {
   export const ArrowRight: Icon;
   export const ArrowLeft: Icon;
   export const ArrowUp: Icon;
+  export const ArrowUpRight: Icon;
   export const ArrowDown: Icon;
   export const Activity: Icon;
   export const Award: Icon;
@@ -33,6 +34,7 @@ declare module 'lucide-react' {
   export const ChevronsRight: Icon;
   export const ChevronsUpDown: Icon;
   export const Circle: Icon;
+  export const ClipboardList: Icon;
   export const Clock: Icon;
   export const Cog: Icon;
   export const Cpu: Icon;
@@ -60,6 +62,7 @@ declare module 'lucide-react' {
   export const Image: Icon;
   export const Info: Icon;
   export const LayoutGrid: Icon;
+  export const Layers: Icon;
   export const Linkedin: Icon;
   export const LayoutList: Icon;
   export const Lightbulb: Icon;
@@ -69,6 +72,7 @@ declare module 'lucide-react' {
   export const Mail: Icon;
   export const MapPin: Icon;
   export const Menu: Icon;
+  export const MessageCircle: Icon;
   export const Minus: Icon;
   export const Moon: Icon;
   export const MoreHorizontal: Icon;
@@ -79,9 +83,11 @@ declare module 'lucide-react' {
   export const Pickaxe: Icon;
   export const PieChart: Icon;
   export const Pill: Icon;
+  export const Pipette: Icon;
   export const Plane: Icon;
   export const Plus: Icon;
   export const Quote: Icon;
+  export const RotateCw: Icon;
   export const Search: Icon;
   export const SearchCheck: Icon;
   export const Send: Icon;
@@ -90,6 +96,7 @@ declare module 'lucide-react' {
   export const Shield: Icon;
   export const ShieldCheck: Icon;
   export const Ship: Icon;
+  export const Sliders: Icon;
   export const SlidersHorizontal: Icon;
   export const Sparkles: Icon;
   export const Thermometer: Icon;

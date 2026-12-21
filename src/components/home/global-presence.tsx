@@ -1,101 +1,67 @@
 'use client';
 
-
-import { Globe, MapPin, Building, Ship } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Globe, MapPin, Clock, FileCheck } from 'lucide-react';
 
 const stats = [
-  { icon: Globe, value: '80+', label: 'Countries Served' },
-  { icon: MapPin, value: '12', label: 'Distribution Centers' },
-  { icon: Building, value: '4', label: 'Regional Offices' },
-  { icon: Ship, value: '500+', label: 'Logistics Partners' },
+  { icon: Globe, value: 'Global', label: 'Export supply reach' },
+  { icon: MapPin, value: 'New Delhi', label: 'India operations HQ' },
+  { icon: Clock, value: '< 24h', label: 'Typical RFQ reply' },
+  { icon: FileCheck, value: 'EXW / CIF', label: 'Flexible Incoterms' },
+];
+
+const regions = [
+  { code: 'IN', name: 'India', note: 'HQ & Domestic Hub' },
+  { code: 'ME', name: 'Middle East', note: 'UAE · KSA · Oman · Qatar' },
+  { code: 'SEA', name: 'Southeast Asia', note: 'Singapore · Malaysia · ID' },
+  { code: 'AF', name: 'Africa', note: 'Energy & Mining Sites' },
+  { code: 'EU', name: 'Europe', note: 'OEM Sourcing & Export' },
+  { code: 'NA', name: 'North America', note: 'Industrial Accounts' },
 ];
 
 export function GlobalPresence() {
   return (
-    <section className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div className="animate-fade-in-up">
-            <h2 className="text-sm font-semibold tracking-widest uppercase text-cyan-500 mb-4">
-              Global Presence
-            </h2>
-            <h3 className="text-4xl sm:text-5xl font-bold text-navy-900 leading-tight mb-6">
-              Worldwide Reach,<br />Local Expertise
-            </h3>
-            <p className="text-steel-600 leading-relaxed mb-8">
-              Our global network spans 80+ countries with distribution centers across
-              North America, Europe, Middle East, and Asia-Pacific. We combine worldwide
-              sourcing capabilities with local market knowledge to deliver exceptional service.
+    <section className="bg-background border-b border-border py-14 lg:py-20">
+      <div className="container-shell">
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5">
+            <p className="section-kicker mb-3">Global Supply · 09</p>
+            <h2 className="section-title">Dispatching across industrial corridors.</h2>
+            <p className="section-desc mt-4">
+              Operating out of New Delhi with export documentation and freight support for domestic plants and overseas industrial buyers.
             </p>
-
-            <div className="grid grid-cols-2 gap-5">
-              {stats.map((stat) => (
-                <div key={stat.label} className={cn(
-                  'flex items-center gap-3 p-4 rounded-xl bg-steel-50 border border-steel-100',
-                  'hover:border-cyan-200 hover:shadow-md hover:shadow-cyan-500/5 transition-all duration-300'
-                )}>
-                  <div className="w-10 h-10 rounded-lg bg-cyan-50 flex items-center justify-center shrink-0 group-hover:bg-cyan-100 transition-colors">
-                    <stat.icon className="h-5 w-5 text-cyan-600" />
-                  </div>
-                  <div>
-                    <div className="text-xl font-bold text-navy-800">{stat.value}</div>
-                    <div className="text-xs text-steel-500">{stat.label}</div>
-                  </div>
+            <div className="mt-7 grid grid-cols-2 gap-px bg-border border border-border">
+              {stats.map((s) => (
+                <div key={s.label} className="bg-surface p-5">
+                  <s.icon className="h-4 w-4 text-accent mb-3" />
+                  <div className="text-xl font-bold tracking-[-0.02em] text-primary tabular-nums">{s.value}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{s.label}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="relative aspect-[4/3] rounded-2xl overflow-hidden animate-fade-in-up">
-            <img
-              src="https://images.pexels.com/photos/12583030/pexels-photo-12583030.jpeg?auto=compress&cs=tinysrgb&w=800"
-              alt="Global shipping and logistics network"
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-br from-navy-950/60 via-navy-950/25 to-transparent" />
-
-            <div className="relative z-10 w-full h-full p-8 flex items-center justify-center">
-              <div className="relative w-full h-full">
-                <svg
-                  viewBox="0 0 800 500"
-                  className="w-full h-full opacity-40"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <ellipse cx="400" cy="250" rx="300" ry="150" stroke="currentColor" className="text-cyan-400" strokeWidth="0.5" />
-                  <circle cx="400" cy="250" r="200" stroke="currentColor" className="text-cyan-400/50" strokeWidth="0.3" strokeDasharray="4 4" />
-                  <circle cx="180" cy="180" r="4" fill="currentColor" className="text-cyan-400" />
-                  <circle cx="600" cy="200" r="4" fill="currentColor" className="text-cyan-400" />
-                  <circle cx="350" cy="300" r="4" fill="currentColor" className="text-cyan-400" />
-                  <circle cx="500" cy="320" r="4" fill="currentColor" className="text-cyan-400" />
-                  <circle cx="250" cy="350" r="4" fill="currentColor" className="text-cyan-400" />
-                  <line x1="180" y1="180" x2="350" y2="300" stroke="currentColor" className="text-cyan-400/30" strokeWidth="0.5" />
-                  <line x1="600" y1="200" x2="500" y2="320" stroke="currentColor" className="text-cyan-400/30" strokeWidth="0.5" />
-                  <line x1="350" y1="300" x2="500" y2="320" stroke="currentColor" className="text-cyan-400/30" strokeWidth="0.5" />
-                  <line x1="180" y1="180" x2="600" y2="200" stroke="currentColor" className="text-cyan-400/30" strokeWidth="0.5" />
-                  <line x1="250" y1="350" x2="350" y2="300" stroke="currentColor" className="text-cyan-400/30" strokeWidth="0.5" />
-                  <line x1="250" y1="350" x2="500" y2="320" stroke="currentColor" className="text-cyan-400/30" strokeWidth="0.5" />
-                </svg>
-
-                <div className="absolute top-1/4 left-1/4 text-center">
-                  <div className="text-2xl font-bold text-[#ffffff] drop-shadow-lg">NA</div>
-                  <div className="text-[10px] text-cyan-300">North America</div>
+          <div className="lg:col-span-7 border border-border bg-surface">
+            <div className="px-5 py-3.5 border-b border-border bg-surface-alt flex items-center justify-between">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">
+                Regions Commonly Served
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                06 Corridors
+              </span>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border">
+              {regions.map((r) => (
+                <div key={r.code} className="bg-surface p-5 hover:bg-surface-alt transition-colors">
+                  <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-accent bg-accent-soft border border-accent-border px-1.5 py-0.5">
+                    {r.code}
+                  </span>
+                  <h3 className="text-base font-bold text-primary mt-3">{r.name}</h3>
+                  <p className="text-xs text-muted-foreground mt-1">{r.note}</p>
                 </div>
-                <div className="absolute top-1/4 right-1/4 text-center">
-                  <div className="text-2xl font-bold text-[#ffffff] drop-shadow-lg">EU</div>
-                  <div className="text-[10px] text-cyan-300">Europe</div>
-                </div>
-                <div className="absolute bottom-1/4 left-1/3 text-center">
-                  <div className="text-2xl font-bold text-[#ffffff] drop-shadow-lg">ME</div>
-                  <div className="text-[10px] text-cyan-300">Middle East</div>
-                </div>
-                <div className="absolute bottom-1/4 right-1/4 text-center">
-                  <div className="text-2xl font-bold text-[#ffffff] drop-shadow-lg">AP</div>
-                  <div className="text-[10px] text-cyan-300">Asia-Pacific</div>
-                </div>
-              </div>
+              ))}
+            </div>
+            <div className="px-5 py-4 border-t border-border bg-background text-xs text-muted-foreground">
+              Specify destination port, airport, or preferred Incoterms (EXW, FOB, CIF, DDP) in your RFQ for an all-in landed quote.
             </div>
           </div>
         </div>

@@ -53,11 +53,16 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
 
 export function getAvailabilityColor(status: string): string {
   switch (status) {
-    case 'in-stock': return 'text-emerald-600 bg-emerald-50';
-    case 'low-stock': return 'text-amber-600 bg-amber-50';
-    case 'out-of-stock': return 'text-red-600 bg-red-50';
-    case 'made-to-order': return 'text-blue-600 bg-blue-50';
-    default: return 'text-gray-600 bg-gray-50';
+    case 'in-stock':
+      return 'text-[#166534] bg-[#f0fdf4] border border-[#bbf7d0]';
+    case 'low-stock':
+      return 'text-[#92400e] bg-[#fffbeb] border border-[#fde68a]';
+    case 'out-of-stock':
+      return 'text-[#991b1b] bg-[#fef2f2] border border-[#fecaca]';
+    case 'made-to-order':
+      return 'text-[#1e3a5f] bg-[#f0f4f8] border border-[#cbd5e1]';
+    default:
+      return 'text-[#55534c] bg-[#efede7] border border-[#d6d3c9]';
   }
 }
 
@@ -71,26 +76,41 @@ export function getAvailabilityLabel(status: string): string {
   }
 }
 
+export const categoryImageMap: Record<string, string> = {
+  'turbine-parts': '/images/catalog/turbine-parts.jpg',
+  'compressor-parts': '/images/catalog/compressors-pumps.jpg',
+  'valves-actuators': '/images/catalog/valves-actuators.jpg',
+  'automation-controls': '/images/catalog/automation-lab.jpg',
+  instrumentation: '/images/catalog/instrumentation.jpg',
+  'electrical-motors': '/images/catalog/electrical-switchgear.jpg',
+  'mechanical-transmission-bearings': '/images/catalog/industrial-gears.jpg',
+  'seals-filters': '/images/catalog/seals-filters.jpg',
+  'piping-fittings': '/images/catalog/piping-fittings.jpg',
+};
+
+export function getCategoryImage(categorySlug?: string | null): string {
+  if (!categorySlug) return '/images/catalog/turbine-parts.jpg';
+  const key = categorySlug.toLowerCase().trim();
+  return categoryImageMap[key] || '/images/catalog/turbine-parts.jpg';
+}
+
 export const productImages = [
-  'https://images.pexels.com/photos/12527113/pexels-photo-12527113.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/35568191/pexels-photo-35568191.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/18471536/pexels-photo-18471536.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/18471537/pexels-photo-18471537.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/6654764/pexels-photo-6654764.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/36237165/pexels-photo-36237165.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/20640842/pexels-photo-20640842.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/18471565/pexels-photo-18471565.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/12270481/pexels-photo-12270481.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/15970032/pexels-photo-15970032.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/12583030/pexels-photo-12583030.jpeg?auto=compress&cs=tinysrgb&w=800',
-  'https://images.pexels.com/photos/19233057/pexels-photo-19233057.jpeg?auto=compress&cs=tinysrgb&w=800',
+  '/images/catalog/turbine-parts.jpg',
+  '/images/catalog/compressors-pumps.jpg',
+  '/images/catalog/valves-actuators.jpg',
+  '/images/catalog/instrumentation.jpg',
+  '/images/catalog/seals-filters.jpg',
+  '/images/catalog/piping-fittings.jpg',
+  '/images/catalog/industrial-gears.jpg',
+  '/images/catalog/automation-lab.jpg',
+  '/images/catalog/electrical-switchgear.jpg',
 ];
 
 export const heroImages = [
-  'https://images.pexels.com/photos/19233057/pexels-photo-19233057.jpeg?auto=compress&cs=tinysrgb&w=1920',
-  'https://images.pexels.com/photos/12270481/pexels-photo-12270481.jpeg?auto=compress&cs=tinysrgb&w=1920',
-  'https://images.pexels.com/photos/15970032/pexels-photo-15970032.jpeg?auto=compress&cs=tinysrgb&w=1920',
-  'https://images.pexels.com/photos/12583030/pexels-photo-12583030.jpeg?auto=compress&cs=tinysrgb&w=1920',
+  '/images/catalog/gas-turbine-hero.jpg',
+  '/images/catalog/supply-warehouse.jpg',
+  '/images/catalog/automation-lab.jpg',
+  '/images/catalog/engineering-workshop.jpg',
 ];
 
 export function getImageIndex(str: string): number {

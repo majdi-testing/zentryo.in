@@ -1,176 +1,224 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Send, CheckCircle, Clock, Phone, Mail, FileText, ArrowRight } from 'lucide-react';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Send, CheckCircle2, Clock, Phone, Mail, FileText, ArrowUpRight } from 'lucide-react';
+import { PageHero } from '@/components/layout/page-hero';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Card, CardContent } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
 import { siteConfig } from '@/config/site';
 
-export function RFQContent() {
+function RFQFormInner() {
+  const searchParams = useSearchParams();
   const [submitted, setSubmitted] = useState(false);
+  const [refId, setRefId] = useState('');
+  const [productName, setProductName] = useState(searchParams.get('productName') || '');
+  const [sku, setSku] = useState(searchParams.get('productSKU') || '');
+  const [requirements, setRequirements] = useState(searchParams.get('requirements') || '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setRefId(`ZEN-RFQ-${Date.now().toString(36).toUpperCase()}`);
     setSubmitted(true);
   };
 
+  if (submitted) {
+    return (
+      <div className="border border-accent-border bg-accent-soft p-10 text-center">
+        <CheckCircle2 className="h-11 w-11 text-accent mx-auto mb-3" />
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+          RFQ Received
+        </p>
+        <h3 className="text-2xl font-bold text-primary mt-2">Quote request submitted</h3>
+        <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">
+          Our sales desk will review your requirement and reply with pricing, lead time, and commercial details.
+        </p>
+        <p className="mt-4 inline-block border border-accent-border bg-surface px-4 py-1.5 font-mono text-xs font-semibold text-primary">
+          REF: {refId}
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3 justify-center">
+          <button type="button" onClick={() => setSubmitted(false)} className="btn-outline">
+            Submit Another RFQ
+          </button>
+          <Link href="/products" className="btn-primary">
+            Continue Browsing
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div>
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-accent mb-4">
+          01 · Contact Information
+        </p>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="rfq-name" className="field-label">Full name *</label>
+            <input id="rfq-name" required placeholder="Your name" className="field-control" />
+          </div>
+          <div>
+            <label htmlFor="rfq-email" className="field-label">Work email *</label>
+            <input id="rfq-email" type="email" required placeholder="you@company.com" className="field-control" />
+          </div>
+          <div>
+            <label htmlFor="rfq-phone" className="field-label">Phone / WhatsApp *</label>
+            <input id="rfq-phone" type="tel" required placeholder="+91 ..." className="field-control" />
+          </div>
+          <div>
+            <label htmlFor="rfq-company" className="field-label">Company name *</label>
+            <input id="rfq-company" required placeholder="Your company Ltd." className="field-control" />
+          </div>
+        </div>
+      </div>
+
+      <div className="pt-6 border-t border-border">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-accent mb-4">
+          02 · Product / Part Details
+        </p>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="rfq-product" className="field-label">Product / Part Name *</label>
+            <input
+              id="rfq-product"
+              required
+              value={productName}
+              onChange={(e) => setProductName(e.target.value)}
+              placeholder="e.g., Industrial Bearing"
+              className="field-control"
+            />
+          </div>
+          <div>
+            <label htmlFor="rfq-sku" className="field-label">SKU / MPN / Part Number</label>
+            <input
+              id="rfq-sku"
+              value={sku}
+              onChange={(e) => setSku(e.target.value)}
+              placeholder="e.g., ZEN-BRG-00123"
+              className="field-control font-mono"
+            />
+          </div>
+          <div>
+            <label htmlFor="rfq-qty" className="field-label">Quantity *</label>
+            <input id="rfq-qty" type="number" min="1" required placeholder="10" className="field-control" />
+          </div>
+          <div className="flex flex-col justify-end pb-1.5">
+            <Label htmlFor="urgent" className="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-primary">
+              <Checkbox id="urgent" />
+              <span>Mark as Urgent / Breakdown</span>
+            </Label>
+            <p className="text-[11px] text-muted-foreground mt-1 pl-6">
+              Prioritized review by our sourcing desk
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="pt-6 border-t border-border">
+        <label htmlFor="rfq-req" className="field-label">Specifications &amp; Delivery Terms *</label>
+        <textarea
+          id="rfq-req"
+          required
+          rows={5}
+          value={requirements}
+          onChange={(e) => setRequirements(e.target.value)}
+          placeholder="Brand preference (OEM / equivalent), destination city/country, Incoterms, certification needs..."
+          className="field-control"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border">
+        <button type="submit" className="btn-primary h-11 px-7">
+          <Send className="h-4 w-4" /> Submit RFQ
+        </button>
+        <p className="text-xs text-muted-foreground">
+          Typical response within 4–24 business hours.
+        </p>
+      </div>
+    </form>
+  );
+}
+
+export function RFQContent() {
   const steps = [
-    { icon: <FileText className="h-5 w-5" />, title: '1. Submit Request', description: 'Fill out the RFQ form with your requirements.' },
-    { icon: <CheckCircle className="h-5 w-5" />, title: '2. Review & Quote', description: 'Our team reviews and responds within 4 hours.' },
-    { icon: <Phone className="h-5 w-5" />, title: '3. Technical Consultation', description: 'We discuss specifications and confirm availability.' },
-    { icon: <Clock className="h-5 w-5" />, title: '4. Order Processing', description: 'Once approved, your order enters processing.' },
+    { icon: FileText, title: 'Submit Request', description: 'Send part numbers, quantities, and delivery details.' },
+    { icon: CheckCircle2, title: 'Review & Source', description: 'Our desk verifies specs, stock, and lead times.' },
+    { icon: Phone, title: 'Commercial Quote', description: 'Receive clear pricing, Incoterms, and options.' },
+    { icon: Clock, title: 'Order & Dispatch', description: 'Inspection, packing, and tracked shipment.' },
   ];
 
   return (
     <>
-      <section className="relative overflow-hidden gradient-blue">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Request for Quote' }]} />
-          <div className="max-w-3xl animate-fade-in-up">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#ffffff] mb-4">Request for Quote</h1>
-            <p className="text-xl text-[#bcccdc] leading-relaxed">
-              Submit your requirements and our team will provide a competitive quote within 4 hours during business hours.
-            </p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-950/80 to-transparent" />
-      </section>
+      <PageHero
+        eyebrow="Request for Quote"
+        title="Submit an RFQ"
+        description="Provide your part numbers, quantities, and delivery location. Our procurement desk reverts with availability and competitive commercial terms."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'RFQ' }]}
+        meta={
+          <>
+            <span className="hero-chip hero-chip-strong">Priority Desk</span>
+            <span className="hero-chip hero-chip-mono">BOM / Single Part</span>
+          </>
+        }
+      />
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2 animate-fade-in-up">
-              <h2 className="text-2xl font-bold text-navy-900 mb-6">RFQ Form</h2>
-              {submitted ? (
-                <Card className="bg-green-50 border-green-200">
-                  <CardContent className="p-8 text-center">
-                    <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                      <Send className="h-8 w-8 text-green-600" />
-                    </div>
-                    <h3 className="text-xl font-bold text-green-800 mb-2">RFQ Submitted Successfully!</h3>
-                    <p className="text-green-600 mb-2">Your quote request has been received. Our sales team will respond within 4 hours.</p>
-                    <p className="text-green-500 text-sm mb-6">Reference number: ZEN-RFQ-{Date.now().toString(36).toUpperCase()}</p>
-                    <div className="flex flex-wrap gap-3 justify-center">
-                      <Button onClick={() => setSubmitted(false)} variant="outline" className="border-green-300 text-green-700">
-                        Submit Another RFQ
-                      </Button>
-                      <Link href="/products">
-                        <Button className="bg-green-600 hover:bg-green-700 text-[#ffffff]">Continue Browsing</Button>
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Full Name *</Label>
-                      <Input id="name" required placeholder="John Smith" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email Address *</Label>
-                      <Input id="email" type="email" required placeholder="john@company.com" />
-                    </div>
-                  </div>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number *</Label>
-                      <Input id="phone" type="tel" required placeholder="+91 9718303073" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="company">Company Name *</Label>
-                      <Input id="company" required placeholder="Your Company Ltd." />
-                    </div>
-                  </div>
-                  <div className="border-t border-steel-100 pt-6">
-                    <h3 className="text-lg font-semibold text-navy-900 mb-4">Product Information</h3>
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="productName">Product Name *</Label>
-                        <Input id="productName" required placeholder="e.g., Industrial Bearing" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="sku">SKU / Part Number</Label>
-                        <Input id="sku" placeholder="e.g., ZEN-BRG-00123" />
-                      </div>
-                    </div>
-                    <div className="grid sm:grid-cols-2 gap-4 mt-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="quantity">Quantity *</Label>
-                        <Input id="quantity" type="number" min="1" required placeholder="10" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="urgent" className="flex items-center gap-2 cursor-pointer">
-                          <Checkbox id="urgent" />
-                          <span>Urgent Request</span>
-                        </Label>
-                        <p className="text-xs text-[#829ab1] mt-1">Check if you need expedited processing</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="requirements">Detailed Requirements *</Label>
-                    <textarea
-                      id="requirements" required rows={6}
-                      placeholder="Please provide detailed specifications, application details, delivery timeline, and any special requirements..."
-                      className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-steel-500">
-                    <CheckCircle className="h-4 w-4 text-cyan-500" />
-                    <span>Our team typically responds within 4 hours during business hours</span>
-                  </div>
-                  <Button type="submit" size="lg" className="bg-navy-950 hover:bg-[#0a1f42] text-[#ffffff] gap-2">
-                    <Send className="h-4 w-4" /> Submit RFQ
-                  </Button>
-                </form>
-              )}
+      <section className="section-shell">
+        <div className="container-shell">
+          <div className="grid lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8 border border-border bg-surface p-6 sm:p-9">
+              <Suspense fallback={<div className="h-64 animate-pulse bg-surface-alt" />}>
+                <RFQFormInner />
+              </Suspense>
             </div>
 
-            <div className="space-y-6 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-              <h2 className="text-2xl font-bold text-navy-900">What Happens Next?</h2>
-              <div className="space-y-4">
-                {steps.map((step) => (
-                  <Card key={step.title} className="border border-steel-100">
-                    <CardContent className="p-4 flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-navy-50 flex items-center justify-center text-navy-700 shrink-0">
-                        {step.icon}
-                      </div>
+            <aside className="lg:col-span-4 space-y-5">
+              <div className="data-panel">
+                <div className="data-panel-head">
+                  <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+                    What Happens Next
+                  </h2>
+                </div>
+                <div className="divide-y divide-border">
+                  {steps.map((step, i) => (
+                    <div key={step.title} className="p-5 flex gap-3.5">
+                      <span className="font-mono text-xs font-bold text-accent mt-0.5">
+                        0{i + 1}
+                      </span>
                       <div>
-                        <h3 className="font-semibold text-navy-900 text-sm">{step.title}</h3>
-                        <p className="text-steel-500 text-xs mt-0.5">{step.description}</p>
+                        <h3 className="text-sm font-bold text-primary">{step.title}</h3>
+                        <p className="text-xs text-muted-foreground mt-1 leading-5">
+                          {step.description}
+                        </p>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <Card className="bg-navy-50 border-navy-100">
-                <CardContent className="p-5">
-                  <h3 className="font-semibold text-navy-900 mb-3">Need Faster Assistance?</h3>
-                  <div className="space-y-3">
-                    <a href={`tel:${siteConfig.contact.phone}`} className="flex items-center gap-3 text-sm text-steel-600 hover:text-cyan-600 transition-colors">
-                      <Phone className="h-4 w-4 text-cyan-600" /> {siteConfig.contact.phone}
-                    </a>
-                    <a href={`mailto:${siteConfig.contact.email}`} className="flex items-center gap-3 text-sm text-steel-600 hover:text-cyan-600 transition-colors">
-                      <Mail className="h-4 w-4 text-cyan-600" /> {siteConfig.contact.email}
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Link href="/contact">
-                <Button variant="outline" className="w-full border-navy-200 text-navy-700 gap-2">
-                  Contact Us Directly <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
+              <div className="border border-border-dark bg-surface-dark text-white p-6 space-y-4">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+                  Urgent Shutdown?
+                </p>
+                <p className="text-sm text-[#c8cbd0] leading-6">
+                  Reach our sales desk directly by phone or email for breakdown priority.
+                </p>
+                <div className="space-y-2 pt-2 border-t border-border-dark text-sm">
+                  <a href={`tel:${siteConfig.contact.phone}`} className="flex items-center gap-2.5 text-white hover:text-accent tabular-nums">
+                    <Phone className="h-4 w-4 text-accent" /> {siteConfig.contact.phone}
+                  </a>
+                  <a href={`mailto:${siteConfig.contact.email}`} className="flex items-center gap-2.5 text-white hover:text-accent break-all">
+                    <Mail className="h-4 w-4 text-accent" /> {siteConfig.contact.email}
+                  </a>
+                </div>
+                <Link href="/contact" className="btn-outline-dark w-full justify-between text-xs mt-2">
+                  <span>Direct Contact Page</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </aside>
           </div>
         </div>
       </section>

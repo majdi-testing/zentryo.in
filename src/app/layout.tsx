@@ -1,30 +1,33 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Archivo, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
-import { ThemeProvider } from '@/components/layout/theme-provider';
-import { ColorProvider } from '@/providers/color-provider';
 import { QuickContact } from '@/components/layout/quick-contact';
 import { WhatsAppButton } from '@/components/layout/whatsapp-button';
 import { siteConfig } from '@/config/site';
+import { buildCatalogMenu } from '@/lib/catalog/menu';
 
-const inter = Inter({
-  variable: '--font-inter',
+const archivo = Archivo({
+  variable: '--font-archivo',
   subsets: ['latin'],
   display: 'swap',
+  weight: ['400', '500', '600', '700', '800'],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-jetbrains-mono',
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: '--font-ibm-plex-mono',
   subsets: ['latin'],
   display: 'swap',
+  weight: ['400', '500', '600', '700'],
 });
+
+import { buildOrganizationSchema, buildWebsiteSchema } from '@/lib/seo';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} - ${siteConfig.tagline}`,
+    default: `${siteConfig.name} — Gas Turbine Spares & Industrial Automation Supplier`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -32,30 +35,22 @@ export const metadata: Metadata = {
   applicationName: siteConfig.name,
   alternates: {
     canonical: siteConfig.url,
+    languages: { en: siteConfig.url, 'x-default': siteConfig.url },
   },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} - ${siteConfig.tagline}`,
+    title: `${siteConfig.name} — Gas Turbine Spares & Industrial Automation Supplier`,
     description: siteConfig.description,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} - Industrial Engineering & Automation Solutions`,
-      },
-    ],
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: `${siteConfig.name} gas turbine & industrial supply` }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${siteConfig.name} - ${siteConfig.tagline}`,
+    title: `${siteConfig.name} — Gas Turbine Spares & Industrial Automation Supplier`,
     description: siteConfig.description,
     images: [siteConfig.ogImage],
-    site: '@zentryo',
-    creator: '@zentryo',
   },
   icons: {
     icon: { url: '/images/favicon-icon-main.png', type: 'image/png', sizes: '32x32' },
@@ -65,32 +60,44 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true, 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  category: 'Industrial Automation & Engineering',
+  category: 'Industrial Automation, Gas Turbines & Engineering Supply',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const catalogMenu = buildCatalogMenu();
+  const globalSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [buildOrganizationSchema(), buildWebsiteSchema()],
+  };
+
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen flex flex-col font-sans antialiased transition-colors duration-300">
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-navy-900 focus:rounded-lg focus:shadow-xl focus:outline-none">
+    <html lang="en" className={`${archivo.variable} ${ibmPlexMono.variable}`}>
+      <body className="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema).replace(/</g, '\\u003c') }}
+        />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:border focus:border-accent"
+        >
           Skip to content
         </a>
-        <ThemeProvider>
-          <ColorProvider>
-            <Header />
-            <main id="main-content" className="flex-1 pt-16 lg:pt-24 pb-8 lg:pb-12">{children}</main>
-            <Footer />
-            <QuickContact />
-            <WhatsAppButton />
-          </ColorProvider>
-        </ThemeProvider>
+        <Header catalogMenu={catalogMenu} />
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
+        <Footer />
+        <QuickContact />
+        <WhatsAppButton />
       </body>
     </html>
   );

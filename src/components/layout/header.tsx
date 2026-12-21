@@ -1,237 +1,366 @@
 'use client';
 
-import { useState, useRef, useEffect, memo } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import {
-  Menu, Phone, Mail, ChevronDown, Search, Clock, Sun, Moon,
-  Cog, Gauge, Cpu, Fan, Droplets, Zap, Fuel, Factory, Ship, Beaker, Pickaxe,
-} from 'lucide-react';
+import { Menu, X, Phone, Mail, ChevronDown, ArrowUpRight, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useScroll } from '@/hooks/use-scroll';
-import { useTheme } from '@/components/layout/theme-provider';
-import { mainNavItems, siteInfo } from '@/constants/navigation';
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetTrigger, SheetContent } from '@/components/ui/sheet';
-import { MobileNav } from '@/components/layout/mobile-nav';
-import { SearchCommand } from '@/components/layout/search-command';
-import { ColorPicker } from '@/components/ui/color-picker';
+import { siteInfo } from '@/constants/navigation';
+import { LiveSearch } from '@/components/search/live-search';
+import type { CatalogMenuData, CatalogMenuSection } from '@/lib/catalog/menu';
 
-const NAV_ITEMS = mainNavItems;
-const SITE_INFO = siteInfo;
+type MegaKey = 'products' | 'brands';
 
-const categoryHighlight: Record<string, { icon: React.ReactNode; bg: string; desc: string }> = {
-  'Industrial Bearings': { icon: <Cog className="h-5 w-5" />, bg: 'from-blue-50 to-blue-100 text-blue-600', desc: 'Precision bearings for every application' },
-  'Industrial Valves': { icon: <Gauge className="h-5 w-5" />, bg: 'from-emerald-50 to-emerald-100 text-emerald-600', desc: 'Flow control solutions' },
-  'Automation': { icon: <Cpu className="h-5 w-5" />, bg: 'from-violet-50 to-violet-100 text-violet-600', desc: 'PLC, sensors & control systems' },
-  'Gas Turbine Parts': { icon: <Fan className="h-5 w-5" />, bg: 'from-orange-50 to-orange-100 text-orange-600', desc: 'Turbine blades & combustion parts' },
-  'Hydraulics & Pneumatics': { icon: <Droplets className="h-5 w-5" />, bg: 'from-cyan-50 to-cyan-100 text-cyan-600', desc: 'Cylinders, pumps & manifolds' },
-  'Electrical Components': { icon: <Zap className="h-5 w-5" />, bg: 'from-amber-50 to-amber-100 text-amber-600', desc: 'Switchgear, transformers & cables' },
-  'By Sector': { icon: <Factory className="h-5 w-5" />, bg: 'from-navy-50 to-navy-100 text-navy-600', desc: 'Industries we serve worldwide' },
-};
+const navLinks: { label: string; href: string; mega?: MegaKey }[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Products', href: '/products', mega: 'products' },
+  { label: 'Categories', href: '/categories' },
+  { label: 'Brands', href: '/brands', mega: 'brands' },
+  { label: 'Industries', href: '/industries' },
+  { label: 'Services', href: '/services' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+];
 
-const DropdownContent = memo(function DropdownContent({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
-});
+function MegaSection({
+  section,
+  onNavigate,
+}: {
+  section: CatalogMenuSection;
+  onNavigate: () => void;
+}) {
+  return (
+    <div className="bg-surface p-5">
+      <p className="mb-3 pb-2 border-b border-border font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-accent flex items-center gap-2">
+        <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" />
+        {section.title}
+      </p>
+      <ul className="space-y-0.5">
+        {section.links.map((link) => (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              onClick={onNavigate}
+              className="group flex items-center justify-between gap-3 px-2 py-1.5 text-[12px] font-semibold text-primary hover:bg-surface-alt hover:text-accent transition-colors"
+            >
+              <span className="truncate">{link.label}</span>
+              {link.meta && (
+                <span className="shrink-0 font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
+                  {link.meta}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
-export function Header() {
-  const pathname = usePathname();
-  const isHome = pathname === '/';
-  const { isScrolled } = useScroll(50);
-  const { theme, setTheme } = useTheme();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const dropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+export function Header({ catalogMenu }: { catalogMenu: CatalogMenuData }) {
+  const pathname = usePathname() || '/';
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMega, setOpenMega] = useState<MegaKey | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleDropdownEnter = (name: string) => {
-    if (dropdownTimeout.current) {
-      clearTimeout(dropdownTimeout.current);
-      dropdownTimeout.current = null;
-    }
-    setActiveDropdown(name);
+  const handleOpen = (key: MegaKey) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setOpenMega(key);
   };
-
-  const handleDropdownLeave = () => {
-    dropdownTimeout.current = setTimeout(() => {
-      setActiveDropdown(null);
-    }, 150);
+  const scheduleClose = () => {
+    closeTimer.current = setTimeout(() => setOpenMega(null), 150);
   };
 
   useEffect(() => {
+    setMobileOpen(false);
+    setOpenMega(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setOpenMega(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
-      if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current);
+      window.removeEventListener('keydown', onKey);
+      if (closeTimer.current) clearTimeout(closeTimer.current);
     };
   }, []);
 
   return (
-    <>
-      <header
-        style={{ willChange: 'background-color' }}
-        className={cn(
-          'fixed top-0 left-0 right-0 z-40 transition-colors duration-300',
-          isHome && !isScrolled ? 'bg-transparent' : 'bg-white shadow-sm'
-        )}
-      >
-        <div
-          className={cn(
-            'hidden lg:block overflow-hidden transition-all duration-300',
-            isHome && !isScrolled ? 'h-auto opacity-100' : 'h-0 opacity-0'
-          )}
-        >
-          <div className="bg-navy-950 text-[#ffffff] text-xs">
-            <div className="max-w-7xl mx-auto px-4 h-9 flex items-center justify-between">
-              <span className="font-medium text-cyan-400 tracking-wider uppercase">{SITE_INFO.tagline}</span>
-              <div className="flex items-center gap-6">
-                <a href={`tel:${SITE_INFO.phone}`} className="flex items-center gap-1.5 text-[#bcccdc] hover:text-cyan-400 transition-colors">
-                  <Phone className="h-3 w-3" /> <span>{SITE_INFO.phone} | {SITE_INFO.secondaryPhone}</span>
-                </a>
-                <a href={`mailto:${SITE_INFO.email}`} className="flex items-center gap-1.5 text-[#bcccdc] hover:text-cyan-400 transition-colors">
-                  <Mail className="h-3 w-3" /> <span>{SITE_INFO.email} | {SITE_INFO.contactEmail}</span>
-                </a>
-                <span className="flex items-center gap-1.5 text-[#bcccdc]">
-                  <Clock className="h-3 w-3" /> <span>Mon-Fri: 8:00 AM - 6:00 PM</span>
-                </span>
-              </div>
-            </div>
+    <header className="sticky top-0 z-50 bg-surface border-b border-border">
+      {/* Top utility bar */}
+      <div className="bg-surface-dark text-[#c8cbd0] border-b border-border-dark">
+        <div className="container-shell flex items-center justify-between gap-4 h-9 font-mono text-[11px] tracking-[0.04em]">
+          <div className="flex items-center gap-5 min-w-0">
+            <a
+              href={`mailto:${siteInfo.email}`}
+              className="inline-flex items-center gap-1.5 hover:text-white transition-colors truncate"
+            >
+              <Mail className="h-3 w-3 text-accent shrink-0" />
+              <span className="truncate">{siteInfo.email}</span>
+            </a>
+            <a
+              href={`tel:${siteInfo.phone}`}
+              className="hidden sm:inline-flex items-center gap-1.5 hover:text-white transition-colors tabular-nums shrink-0"
+            >
+              <Phone className="h-3 w-3 text-accent shrink-0" />
+              <span>{siteInfo.phone}</span>
+            </a>
+          </div>
+          <div className="flex items-center gap-4 shrink-0">
+            <Link
+              href="/part-numbers"
+              className="hidden md:inline-flex items-center gap-1.5 text-[#c8cbd0] hover:text-white uppercase"
+            >
+              A–Z Part Index
+            </Link>
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[#9ba0a8] uppercase">
+              <MapPin className="h-3 w-3 text-accent" />
+              New Delhi · Global Export
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-white uppercase tabular-nums">
+              <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" />
+              {catalogMenu.productCount.toLocaleString('en-US')}+ Parts
+            </span>
           </div>
         </div>
+      </div>
 
-        <nav className={cn('transition-all duration-300', isScrolled ? 'py-2' : 'py-3 lg:py-4')}>
-          <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
-            <Link href="/" className="flex items-center shrink-0">
-              <Image src="/images/logo-main.png" alt="ZENTRYO" width={180} height={52} className="object-contain" priority />
-            </Link>
+      {/* Main navigation bar */}
+      <div className="container-shell relative">
+        <div className="flex items-stretch justify-between h-[72px] gap-3">
+          {/* Logo */}
+          <Link
+            href="/"
+            className="flex items-center pr-4 xl:pr-6 xl:border-r border-border shrink-0"
+            aria-label="Zentryo home"
+          >
+            <Image
+              src="/images/logo-main.png"
+              alt="ZENTRYO"
+              width={170}
+              height={46}
+              className="h-9 sm:h-10 w-auto object-contain"
+              priority
+            />
+          </Link>
 
-            <div className="hidden lg:flex items-center gap-1">
-              {NAV_ITEMS.map((item) => (
-                <div key={item.name} className="relative"
-                  onMouseEnter={() => handleDropdownEnter(item.name)}
-                  onMouseLeave={handleDropdownLeave}
+          {/* Desktop nav with exact AGO-style Products & Brands mega menus */}
+          <nav aria-label="Primary navigation" className="hidden xl:flex items-stretch shrink-0">
+            {navLinks.map((item) => {
+              const active =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+              if (!item.mega) {
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      'relative inline-flex items-center px-3 text-[13px] font-semibold tracking-[-0.005em] transition-colors whitespace-nowrap',
+                      active ? 'text-accent' : 'text-primary hover:text-accent'
+                    )}
+                  >
+                    {item.label}
+                    {active && (
+                      <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-accent" aria-hidden="true" />
+                    )}
+                  </Link>
+                );
+              }
+
+              const isOpen = openMega === item.mega;
+              return (
+                <div
+                  key={item.href}
+                  className="flex items-stretch"
+                  onMouseEnter={() => handleOpen(item.mega!)}
+                  onMouseLeave={scheduleClose}
                 >
-                  {item.children ? (
-                    <button
-                      className={cn('flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                        isHome && !isScrolled ? 'text-[#ffffff]/90 hover:text-[#ffffff] hover:bg-[#ffffff]/10' : 'text-navy-800 hover:text-cyan-600 hover:bg-navy-50',
-                        !isHome && pathname.startsWith(item.slug) && 'text-cyan-600 bg-cyan-50'
-                      )}
-                      aria-expanded={activeDropdown === item.name}
-                      aria-haspopup="true"
-                    >
-                      {item.name}
-                      <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-200', activeDropdown === item.name && 'rotate-180')} />
-                    </button>
-                  ) : (
-                    <Link href={item.slug}
-                      className={cn('px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                        isHome && !isScrolled ? 'text-[#ffffff]/90 hover:text-[#ffffff] hover:bg-[#ffffff]/10' : 'text-navy-800 hover:text-cyan-600 hover:bg-navy-50',
-                        pathname === item.slug && (isHome && !isScrolled ? 'text-cyan-400' : 'text-cyan-600 bg-cyan-50')
-                      )}
-                    >
-                      {item.name}
-                    </Link>
-                  )}
+                  <Link
+                    href={item.href}
+                    onFocus={() => handleOpen(item.mega!)}
+                    className={cn(
+                      'relative inline-flex items-center gap-1 px-3 text-[13px] font-semibold tracking-[-0.005em] transition-colors whitespace-nowrap',
+                      active || isOpen ? 'text-accent' : 'text-primary hover:text-accent'
+                    )}
+                    aria-expanded={isOpen}
+                    aria-haspopup="true"
+                  >
+                    {item.label}
+                    <ChevronDown
+                      className={cn('h-3.5 w-3.5 transition-transform duration-150', isOpen && 'rotate-180')}
+                    />
+                    {active && (
+                      <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-accent" aria-hidden="true" />
+                    )}
+                  </Link>
 
-                  {item.children && activeDropdown === item.name && (
+                  {isOpen && (
                     <div
-                      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[780px] bg-white rounded-2xl shadow-2xl border border-steel-100 overflow-hidden"
-                      onMouseEnter={() => handleDropdownEnter(item.name)}
-                      onMouseLeave={handleDropdownLeave}
+                      onMouseEnter={() => handleOpen(item.mega!)}
+                      onMouseLeave={scheduleClose}
+                      className="absolute left-0 right-0 top-full z-[1100] pt-0"
                     >
-                      <div className="p-6">
-                        <div className="grid grid-cols-3 gap-4">
-                          {item.children.flatMap(cat =>
-                            cat.items ? cat.items.map(sub => ({ ...sub, parentName: cat.name, parentSlug: cat.slug })) : [{ name: cat.name, slug: cat.slug, parentName: cat.name, parentSlug: cat.slug }]
-                          ).slice(0, 9).map((link) => {
-                            const hl = categoryHighlight[link.parentName] || categoryHighlight['Industrial Bearings'];
-                            return (
-                              <Link key={link.slug} href={link.slug}
-                                className="group flex items-center gap-3 p-3 rounded-xl hover:bg-steel-50 transition-all"
+                      <div className="mx-auto max-w-[1120px] border border-primary border-t-2 border-t-accent bg-surface shadow-[0_24px_60px_rgba(17,19,22,0.18)]">
+                        {item.mega === 'products' ? (
+                          <>
+                            <div className="grid grid-cols-3 gap-px bg-border">
+                              {catalogMenu.products.map((section) => (
+                                <MegaSection
+                                  key={section.title}
+                                  section={section}
+                                  onNavigate={() => setOpenMega(null)}
+                                />
+                              ))}
+                            </div>
+                            <div className="px-5 py-3.5 bg-surface-alt border-t border-border flex flex-wrap items-center justify-between gap-3">
+                              <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                                <span className="font-bold text-primary">
+                                  {catalogMenu.productCount.toLocaleString('en-US')}
+                                </span>{' '}
+                                products across {catalogMenu.categoryCount} categories &amp;{' '}
+                                {catalogMenu.brandCount.toLocaleString('en-US')} brands
+                              </p>
+                              <div className="flex items-center gap-4">
+                                <Link
+                                  href="/part-numbers"
+                                  onClick={() => setOpenMega(null)}
+                                  className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary hover:text-accent"
+                                >
+                                  A–Z Part Index →
+                                </Link>
+                                <Link
+                                  href="/products"
+                                  onClick={() => setOpenMega(null)}
+                                  className="btn-dark py-2 px-4 text-xs"
+                                >
+                                  View All Products <ArrowUpRight className="h-3.5 w-3.5" />
+                                </Link>
+                              </div>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="grid grid-cols-3 gap-px bg-border">
+                              {catalogMenu.brandGroups.map((group) => (
+                                <MegaSection
+                                  key={group.title}
+                                  section={group}
+                                  onNavigate={() => setOpenMega(null)}
+                                />
+                              ))}
+                            </div>
+                            <div className="px-5 py-3.5 bg-surface-alt border-t border-border flex flex-wrap items-center justify-between gap-3">
+                              <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                                <span className="font-bold text-primary">
+                                  {catalogMenu.brandCount.toLocaleString('en-US')}
+                                </span>{' '}
+                                manufacturers across gas turbines, rotating equipment, automation &amp; electrical
+                              </p>
+                              <Link
+                                href="/brands"
+                                onClick={() => setOpenMega(null)}
+                                className="btn-dark py-2 px-4 text-xs"
                               >
-                                <div className={cn('w-10 h-10 rounded-xl bg-gradient-to-br flex items-center justify-center shrink-0 transition-transform group-hover:scale-110', hl.bg)}>
-                                  {hl.icon}
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="text-sm font-semibold text-navy-900 group-hover:text-cyan-600 transition-colors">{link.name}</div>
-                                  <div className="text-xs text-[#829ab1] truncate">{link.parentName}</div>
-                                </div>
+                                View All Brands <ArrowUpRight className="h-3.5 w-3.5" />
                               </Link>
-                            );
-                          })}
-                        </div>
-                      </div>
-                      <div className="px-6 pb-5">
-                        <div className="border-t border-steel-100 pt-4 flex items-center justify-between">
-                          <Link href={item.slug}
-                            className="text-sm font-semibold text-cyan-600 hover:text-cyan-700 transition-colors"
-                            onClick={() => setActiveDropdown(null)}
-                          >
-                            {item.name === 'Products' ? 'View All Categories →' : 'View All Industries →'}
-                          </Link>
-                          <Link href="/rfq"
-                            className="text-sm text-steel-500 hover:text-navy-900 transition-colors"
-                            onClick={() => setActiveDropdown(null)}
-                          >
-                            Need help? Submit an RFQ →
-                          </Link>
-                        </div>
+                            </div>
+                          </>
+                        )}
                       </div>
                     </div>
                   )}
                 </div>
+              );
+            })}
+          </nav>
+
+          {/* Desktop Live Search + RFQ Button */}
+          <div className="hidden lg:flex items-center gap-2.5 flex-1 max-w-[420px] xl:pl-4 xl:border-l border-border">
+            <LiveSearch variant="header" placeholder="Search part number or brand..." />
+            <Link href="/rfq" className="btn-primary h-10 px-4 text-xs shrink-0 whitespace-nowrap">
+              RFQ <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {/* Mobile Hamburger */}
+          <button
+            type="button"
+            className="xl:hidden self-center h-10 w-10 inline-flex items-center justify-center border border-border bg-surface text-primary shrink-0"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="xl:hidden border-t border-border bg-surface">
+          <div className="container-shell py-4 max-h-[78vh] overflow-y-auto space-y-4">
+            <LiveSearch variant="header" placeholder="Search part number or brand..." />
+
+            <div className="border border-border divide-y divide-border">
+              {navLinks.map((item) => (
+                <div key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'flex items-center justify-between px-4 py-3 text-sm font-semibold',
+                      pathname === item.href ? 'bg-accent-soft text-accent' : 'bg-surface text-primary'
+                    )}
+                  >
+                    <span>{item.label}</span>
+                    <ArrowUpRight className="h-4 w-4 opacity-50" />
+                  </Link>
+                  {item.mega === 'products' && (
+                    <div className="grid grid-cols-2 gap-px bg-border border-t border-border">
+                      {catalogMenu.products[0]?.links.slice(0, 6).map((sub) => (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          onClick={() => setMobileOpen(false)}
+                          className="bg-background px-3 py-2 text-[11px] font-medium text-muted-foreground hover:text-primary truncate"
+                        >
+                          {sub.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
+              <Link
+                href="/part-numbers"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between px-4 py-3 text-sm font-semibold bg-background text-primary"
+              >
+                <span>A–Z Part Number Index</span>
+                <ArrowUpRight className="h-4 w-4 text-accent" />
+              </Link>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button onClick={() => setSearchOpen(true)}
-                className={cn('p-2 rounded-lg transition-colors',
-                  isHome && !isScrolled ? 'text-[#ffffff]/80 hover:text-[#ffffff] hover:bg-[#ffffff]/10' : 'text-steel-600 hover:text-navy-900 hover:bg-navy-50'
-                )}
-                aria-label="Search products"
-              >
-                <Search className="h-5 w-5" />
-              </button>
-
-              <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-                className={cn('p-2 rounded-lg transition-colors',
-                  isHome && !isScrolled ? 'text-[#ffffff]/80 hover:text-[#ffffff] hover:bg-[#ffffff]/10' : 'text-steel-600 hover:text-navy-900 hover:bg-navy-50'
-                )}
-                aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              >
-                {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-              </button>
-
-              <ColorPicker className={cn('p-2 rounded-lg transition-colors',
-                isHome && !isScrolled ? 'text-[#ffffff]/80 hover:text-[#ffffff] hover:bg-[#ffffff]/10' : 'text-steel-600 hover:text-navy-900 hover:bg-navy-50'
-              )} />
-
-              <Link href="/rfq" className={cn('hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300',
-                isHome && !isScrolled ? 'bg-cyan-500 text-[#ffffff] hover:bg-cyan-400 shadow-lg shadow-cyan-500/25' : 'bg-cyan-500 text-[#ffffff] hover:bg-cyan-600 shadow-sm'
-              )}>
+            <div className="grid grid-cols-2 gap-2">
+              <Link href="/contact" onClick={() => setMobileOpen(false)} className="btn-outline justify-center">
+                Contact
+              </Link>
+              <Link href="/rfq" onClick={() => setMobileOpen(false)} className="btn-primary justify-center">
                 Request Quote
               </Link>
-
-              <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-                <SheetTrigger asChild>
-                  <button className={cn('lg:hidden p-2 rounded-lg transition-colors',
-                    isHome && !isScrolled ? 'text-[#ffffff] hover:bg-[#ffffff]/10' : 'text-navy-900 hover:bg-navy-50'
-                  )}
-                    aria-label="Open navigation menu"
-                  >
-                    <Menu className="h-6 w-6" />
-                  </button>
-                </SheetTrigger>
-                <SheetContent side="right" className="w-full max-w-sm p-0 overflow-y-auto">
-                  <MobileNav onClose={() => setMobileNavOpen(false)} />
-                </SheetContent>
-              </Sheet>
             </div>
           </div>
-        </nav>
-      </header>
-
-      <SearchCommand open={searchOpen} onOpenChange={setSearchOpen} />
-    </>
+        </div>
+      )}
+    </header>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { PageHero } from '@/components/layout/page-hero';
 import { siteConfig } from '@/config/site';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,22 +15,19 @@ export default function PrivacyPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden gradient-blue">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Privacy Policy' }]} />
-          <div className="max-w-3xl animate-fade-in-up">
-            <h1 className="text-4xl md:text-5xl font-bold text-[#ffffff] mb-4">Privacy Policy</h1>
-            <p className="text-[#9fb3c8]">Last updated: {lastUpdated}</p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-950/80 to-transparent" />
-      </section>
+      <PageHero
+        eyebrow="Legal Document"
+        title="Privacy Policy"
+        description={`How ${siteConfig.name} collects, uses, and protects enquiry and order information.`}
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Privacy Policy' }]}
+        meta={<span className="hero-chip hero-chip-mono">Updated {lastUpdated}</span>}
+        compact
+      />
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
-          <div className="prose prose-lg max-w-none text-steel-700 space-y-6 animate-fade-in-up">
-            <h2 className="text-2xl font-bold text-navy-900">1. Introduction</h2>
+      <section className="section-shell">
+        <div className="container-shell max-w-4xl">
+          <div className="border border-border bg-surface p-7 sm:p-10 prose-industrial text-[15px]">
+            <h2>1. Introduction</h2>
             <p>
               ZENTRYO (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our services.
             </p>
@@ -39,21 +35,19 @@ export default function PrivacyPage() {
               By accessing or using our website, you agree to the terms of this Privacy Policy. If you do not agree, please do not use our website or services.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">2. Information We Collect</h2>
-            <h3 className="text-xl font-semibold text-navy-800">Personal Information</h3>
-            <p>We may collect personally identifiable information such as:</p>
-            <ul className="list-disc pl-6 space-y-1">
+            <h2>2. Information We Collect</h2>
+            <h3>Personal Information</h3>
+            <ul>
               <li>Full name</li>
               <li>Email address</li>
               <li>Phone number</li>
               <li>Company name and position</li>
               <li>Billing and shipping addresses</li>
-              <li>Payment information</li>
+              <li>Order and quotation details</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-navy-800">Non-Personal Information</h3>
-            <p>We may collect non-personal information such as:</p>
-            <ul className="list-disc pl-6 space-y-1">
+            <h3>Non-Personal Information</h3>
+            <ul>
               <li>Browser type and version</li>
               <li>Device information</li>
               <li>IP address</li>
@@ -61,56 +55,48 @@ export default function PrivacyPage() {
               <li>Referring URLs</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-navy-900">3. How We Use Your Information</h2>
-            <p>We use the collected information for the following purposes:</p>
-            <ul className="list-disc pl-6 space-y-1">
-              <li>To process and fulfill orders</li>
-              <li>To respond to inquiries and provide customer support</li>
-              <li>To send technical documentation and product information</li>
-              <li>To improve our website and services</li>
-              <li>To comply with legal obligations</li>
-              <li>To send marketing communications (with your consent)</li>
+            <h2>3. How We Use Your Information</h2>
+            <ul>
+              <li>To process and fulfill enquiries, RFQs, and orders</li>
+              <li>To provide technical documentation and customer support</li>
+              <li>To improve our website and catalogue usability</li>
+              <li>To comply with legal and export documentation obligations</li>
+              <li>To send relevant updates only with your consent</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-navy-900">4. Information Sharing</h2>
+            <h2>4. Information Sharing</h2>
             <p>
-              We do not sell your personal information to third parties. We may share information with trusted partners who assist in operating our website, conducting our business, or servicing you, provided they agree to keep your information confidential.
+              We do not sell your personal information to third parties. We may share details only with trusted logistics, sourcing, or operational partners strictly as needed to fulfill your enquiry or order.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">5. Data Security</h2>
+            <h2>5. Data Security</h2>
             <p>
-              We implement appropriate technical and organizational measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. All sensitive data is encrypted using industry-standard SSL/TLS protocols.
+              We implement appropriate technical and organizational measures to protect your information against unauthorized access, alteration, or disclosure.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">6. Cookies</h2>
+            <h2>6. Cookies</h2>
             <p>
-              Our website uses cookies to enhance your browsing experience. You can control cookie preferences through your browser settings. Essential cookies are required for the website to function properly.
+              Our website uses essential cookies to support core browsing functionality. You may manage cookie preferences directly through your browser settings.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">7. Your Rights</h2>
-            <p>You have the right to:</p>
-            <ul className="list-disc pl-6 space-y-1">
+            <h2>7. Your Rights</h2>
+            <ul>
               <li>Access your personal data</li>
-              <li>Correct inaccurate data</li>
-              <li>Delete your data (subject to legal requirements)</li>
-              <li>Restrict or object to processing</li>
-              <li>Data portability</li>
+              <li>Request corrections to inaccurate data</li>
+              <li>Request deletion subject to legal obligations</li>
               <li>Withdraw consent at any time</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-navy-900">8. Contact Us</h2>
+            <h2>8. Contact Us</h2>
             <p>
-              If you have questions about this Privacy Policy or wish to exercise your rights, please contact us:
-            </p>
-            <p>
-              Email: <a href={`mailto:${siteConfig.contact.email}`} className="text-cyan-600 hover:underline">{siteConfig.contact.email}</a><br />
-              Phone: <a href={`tel:${siteConfig.contact.phone}`} className="text-cyan-600 hover:underline">{siteConfig.contact.phone}</a><br />
+              Email: <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a><br />
+              Phone: <a href={`tel:${siteConfig.contact.phone}`}>{siteConfig.contact.phone}</a><br />
               Address: {siteConfig.contact.address}
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">9. Changes to This Policy</h2>
+            <h2>9. Changes to This Policy</h2>
             <p>
-              We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated revision date. We encourage you to review this policy periodically.
+              Updates will be posted on this page with a revised date.
             </p>
           </div>
         </div>

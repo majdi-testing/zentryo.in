@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Target, Eye, Heart, Award, ArrowRight, CheckCircle, Globe, ShieldCheck, Users, Factory, Headphones, Mail, TrendingUp, Clock, Package } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { siteConfig } from '@/config/site';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
-import { getTeamMembers, getStatistics } from '@/lib/repository';
+import { ArrowUpRight, Award, CheckCircle2, Clock, Factory, Globe, Headphones, Mail, Package, ShieldCheck, Target, TrendingUp, Users } from 'lucide-react';
+import { PageHero } from '@/components/layout/page-hero';
+import { SectionHeading } from '@/components/layout/section-heading';
+import { MetricStrip } from '@/components/layout/metric-strip';
 import { CTASection } from '@/components/layout/cta-section';
+import { siteConfig } from '@/config/site';
+import { getTeamMembers, getStatistics } from '@/lib/repository';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'About Us - Industrial Components Supplier',
+    title: 'About Us — Industrial Components Supplier',
     description: `Learn about ${siteConfig.name}, a trusted supplier of industrial components, automation systems, and engineering solutions with 25+ years of experience.`,
     alternates: { canonical: `${siteConfig.url}/about` },
     openGraph: {
-      title: `About ${siteConfig.name} - Industrial Components Supplier`,
+      title: `About ${siteConfig.name} — Industrial Components Supplier`,
       description: `Discover our mission, vision, and commitment to industrial excellence as a trusted supplier of industrial components and automation systems.`,
       images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: siteConfig.name }],
     },
@@ -23,21 +23,29 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const milestones = [
-  { year: '2000', title: 'Founded', description: 'ZENTRYO established with a vision to revolutionize industrial component supply.' },
-  { year: '2005', title: 'Global Expansion', description: 'Expanded operations to 20+ countries with strategic partnerships across Europe and Asia.' },
-  { year: '2010', title: 'ISO Certification', description: 'Achieved ISO 9001 quality management certification, setting new standards for excellence.' },
-  { year: '2015', title: '10,000 Products', description: 'Catalog surpassed 10,000 industrial components serving 15 major industries.' },
-  { year: '2020', title: 'Digital Transformation', description: 'Launched digital platform with real-time inventory, AI-powered sourcing, and automated logistics.' },
-  { year: '2024', title: 'Industry Leader', description: 'Recognized as a top-tier industrial supplier serving 2,500+ clients across 80+ countries.' },
+  { year: '2000', title: 'Founded', description: 'ZENTRYO established with a vision to streamline industrial component supply.' },
+  { year: '2005', title: 'Global Expansion', description: 'Expanded operations to 20+ countries with partnerships across Europe and Asia.' },
+  { year: '2010', title: 'ISO Certification', description: 'Achieved ISO 9001 quality management certification for structured fulfillment.' },
+  { year: '2015', title: '10,000 Products', description: 'Catalog surpassed 10,000 industrial components serving 15 major sectors.' },
+  { year: '2020', title: 'Digital Transformation', description: 'Launched digital catalogue platform with faster sourcing and logistics workflows.' },
+  { year: '2024', title: 'Global Reach', description: 'Supporting 2,500+ industrial clients across 80+ countries.' },
 ];
 
 const highlights = [
   { icon: Globe, text: 'Global supply chain spanning 80+ countries' },
-  { icon: Package, text: '50,000+ premium industrial products in catalog' },
-  { icon: ShieldCheck, text: 'ISO 9001 & ISO 14001 certified quality management' },
-  { icon: Users, text: '500+ industry partners including GE, Siemens, ABB' },
-  { icon: Headphones, text: '24/7 technical support and engineering consultation' },
-  { icon: TrendingUp, text: '25+ years of continuous growth and innovation' },
+  { icon: Package, text: '50,000+ industrial component references' },
+  { icon: ShieldCheck, text: 'ISO 9001 & ISO 14001 certified quality systems' },
+  { icon: Users, text: '500+ OEM & manufacturing partners worldwide' },
+  { icon: Headphones, text: 'Responsive technical sourcing & RFQ support' },
+  { icon: TrendingUp, text: '25+ years of industrial procurement experience' },
+];
+
+const values = [
+  'Uncompromising quality and spec precision',
+  'Integrity and transparent lead-time reporting',
+  'Continuous improvement in sourcing workflows',
+  'Customer-first partnership for plant uptime',
+  'Responsible handling and sustainability',
 ];
 
 export default async function AboutPage() {
@@ -51,222 +59,237 @@ export default async function AboutPage() {
     url: siteConfig.url,
     logo: `${siteConfig.url}/images/og-image.jpg`,
     foundingDate: '2000',
-    address: { '@type': 'PostalAddress', streetAddress: siteConfig.contact.streetAddress, addressLocality: siteConfig.contact.locality, addressRegion: siteConfig.contact.region, postalCode: siteConfig.contact.postalCode, addressCountry: siteConfig.contact.country },
-    contactPoint: { '@type': 'ContactPoint', telephone: siteConfig.contact.phone, contactType: 'customer service', email: siteConfig.contact.email },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: siteConfig.contact.streetAddress,
+      addressLocality: siteConfig.contact.locality,
+      addressRegion: siteConfig.contact.region,
+      postalCode: siteConfig.contact.postalCode,
+      addressCountry: siteConfig.contact.country,
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: siteConfig.contact.phone,
+      contactType: 'customer service',
+      email: siteConfig.contact.email,
+    },
     sameAs: [siteConfig.social.linkedin, siteConfig.social.twitter, siteConfig.social.youtube],
-    numberOfEmployees: { '@type': 'QuantitativeValue', value: '500+' },
-    areaServed: 'Worldwide',
   };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <Image
-            src="https://images.pexels.com/photos/19233057/pexels-photo-19233057.jpeg?auto=compress&cs=tinysrgb&w=1920"
-            alt="Advanced manufacturing and automation facility"
-            fill
-            sizes="100vw"
-            priority
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a1f42]/95 via-[#0a1f42]/90 to-[#0a1f42]/80" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/10 via-transparent to-transparent" />
+      <PageHero
+        eyebrow="About Zentryo · Since 2000"
+        title="Industrial supply, built for serious operations."
+        description="For over 25 years, ZENTRYO has supported power generation, oil & gas, marine, manufacturing, aerospace, and process industries with certified components, technical sourcing, and dependable delivery."
+        crumbs={[{ label: 'About' }]}
+        meta={
+          <>
+            <span className="hero-chip hero-chip-strong">Founded 2000</span>
+            <span className="hero-chip">80+ countries</span>
+            <span className="hero-chip hero-chip-mono">ISO 9001 / 14001</span>
+          </>
+        }
+      >
+        <div className="flex flex-wrap gap-3">
+          <Link href="/contact" className="btn-primary">
+            Get in Touch <ArrowUpRight className="h-4 w-4" />
+          </Link>
+          <Link href="/products" className="btn-outline">
+            Explore Catalogue
+          </Link>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
-          <div className="max-w-3xl animate-fade-in-up">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/30 text-cyan-300 mb-4">
-              Since 2000
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#ffffff] mb-6 leading-tight">
-              Powering Industry Forward
-            </h1>
-            <p className="text-xl text-[#bcccdc] leading-relaxed mb-8">
-              For over 25 years, ZENTRYO has been the trusted partner for industrial engineering components, automation systems, and mission-critical solutions worldwide.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Link href="/contact">
-                <Button size="lg" className="bg-cyan-500 hover:bg-cyan-600 text-[#ffffff] gap-2">
-                  Get in Touch <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/products">
-                <Button size="lg" variant="outline" className="border-[#ffffff]/30 text-[#ffffff] hover:bg-[#ffffff]/10 bg-transparent gap-2">
-                  Explore Products
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-navy-950/50 to-transparent" />
-      </section>
+      </PageHero>
 
-      {/* Who We Are */}
-      <section className="py-20 md:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div className="relative animate-fade-in-up">
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden relative">
+      {/* Profile Split Box */}
+      <section className="section-shell border-b border-border bg-surface">
+        <div className="container-shell grid gap-8 lg:grid-cols-12 items-start">
+          <div className="lg:col-span-5">
+            <div className="border border-border bg-background">
+              <div className="relative aspect-[4/3] overflow-hidden border-b border-border">
                 <Image
-                  src="https://images.pexels.com/photos/32845680/pexels-photo-32845680.jpeg?auto=compress&cs=tinysrgb&w=750"
-                  alt="ZENTRYO engineering team at work"
+                  src="/images/catalog/automation-lab.jpg"
+                  alt="ZENTRYO industrial automation engineering team"
                   fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a1f42]/60 to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6">
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="text-center p-3 rounded-xl bg-[#ffffff]/20">
-                      <div className="text-2xl font-bold text-cyan-400">50K+</div>
-                      <div className="text-xs text-[#bcccdc]">Products</div>
-                    </div>
-                    <div className="text-center p-3 rounded-xl bg-[#ffffff]/20">
-                      <div className="text-2xl font-bold text-cyan-400">2.5K+</div>
-                      <div className="text-xs text-[#bcccdc]">Clients</div>
-                    </div>
-                    <div className="text-center p-3 rounded-xl bg-[#ffffff]/20">
-                      <div className="text-2xl font-bold text-cyan-400">80+</div>
-                      <div className="text-xs text-[#bcccdc]">Countries</div>
-                    </div>
-                  </div>
-                </div>
+                <span className="absolute top-3 left-3 bg-surface-dark text-white px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]">
+                  ZENTRYO · HQ
+                </span>
               </div>
-            </div>
-            <div className="animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200 mb-4">
-                Who We Are
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-navy-900 mb-6">Your Trusted Industrial Partner</h2>
-              <div className="w-20 h-1 bg-cyan-500 mb-6" />
-              <p className="text-steel-600 text-lg leading-relaxed mb-6">
-                ZENTRYO is a premier global supplier of industrial engineering components, automation systems, gas turbine spare parts, OEM components, and comprehensive industrial solutions. Serving clients across 80+ countries from our base, we support the power generation, oil & gas, marine, manufacturing, aerospace, chemical processing, mining, and pharmaceutical industries.
-              </p>
-              <div className="space-y-3 mb-8">
-                {highlights.map((item) => (
-                  <div key={item.text} className="flex items-start gap-3">
-                    <div className="mt-0.5 shrink-0 w-6 h-6 rounded-full bg-cyan-50 flex items-center justify-center">
-                      <item.icon className="h-3.5 w-3.5 text-cyan-600" />
+              <div className="grid grid-cols-3 gap-px bg-border">
+                {[
+                  { value: '50K+', label: 'Products' },
+                  { value: '2.5K+', label: 'Clients' },
+                  { value: '80+', label: 'Countries' },
+                ].map((item) => (
+                  <div key={item.label} className="bg-surface p-4 text-center">
+                    <div className="text-lg font-extrabold text-primary tabular-nums">{item.value}</div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground mt-0.5">
+                      {item.label}
                     </div>
-                    <span className="text-steel-600">{item.text}</span>
                   </div>
                 ))}
               </div>
-              <Link href="/contact">
-                <Button className="bg-navy-950 hover:bg-[#0a1f42] text-[#ffffff] gap-2">
-                  Learn More <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <SectionHeading
+              eyebrow="Company Profile"
+              title="Your trusted industrial partner"
+              description="ZENTRYO supplies industrial engineering components, automation systems, gas turbine spare parts, and OEM replacements across critical industries worldwide."
+            />
+            <div className="data-panel">
+              <div className="data-panel-head">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+                  Capabilities at a Glance
+                </span>
+              </div>
+              <div className="divide-y divide-border">
+                {highlights.map((item) => (
+                  <div key={item.text} className="px-5 py-3.5 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <span className="w-8 h-8 border border-border bg-background flex items-center justify-center text-accent shrink-0">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <span className="text-sm font-medium text-primary">{item.text}</span>
+                    </div>
+                    <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Mission, Vision, Values */}
-      <section className="py-20 bg-gradient-to-b from-muted/50 to-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 animate-fade-in-up">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200 mb-4">
-              Our Foundation
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-navy-900 mb-4">What Drives Us</h2>
-            <p className="text-steel-600 max-w-2xl mx-auto text-lg">The principles that guide everything we do at ZENTRYO.</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card className="group border-0 shadow-lg bg-white hover:shadow-xl transition-all hover:-translate-y-1 animate-fade-in-up">
-              <CardContent className="p-8">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-50 to-cyan-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <Target className="h-8 w-8 text-cyan-600" />
-                </div>
-                <h3 className="text-xl font-bold text-navy-900 mb-4">Our Mission</h3>
-                <p className="text-steel-600 leading-relaxed">
-                  To empower industrial operations worldwide with premium engineering components, innovative automation solutions, and exceptional technical support that drive productivity, safety, and sustainability.
+      {/* Mission / Vision / Values 3-box hairline grid */}
+      <section className="section-shell border-b border-border bg-background">
+        <div className="container-shell">
+          <SectionHeading
+            eyebrow="Foundation"
+            title="What drives our work"
+            description="The principles behind how we source, verify, document, and deliver components."
+          />
+          <div className="grid lg:grid-cols-3 gap-px bg-border border border-border">
+            <div className="bg-surface p-7 lg:p-8 flex flex-col justify-between gap-6">
+              <div className="flex items-center justify-between">
+                <span className="chip chip-mono">01 / Mission</span>
+                <Target className="h-5 w-5 text-accent" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold tracking-[-0.02em] text-primary">
+                  Empower industrial operations
+                </h3>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                  Empower industrial operations worldwide with reliable engineering components, automation hardware, and practical sourcing support that protect uptime, safety, and efficiency.
                 </p>
-              </CardContent>
-            </Card>
-            <Card className="group border-0 shadow-lg bg-white hover:shadow-xl transition-all hover:-translate-y-1 animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
-              <CardContent className="p-8">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-50 to-cyan-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <Eye className="h-8 w-8 text-cyan-600" />
-                </div>
-                <h3 className="text-xl font-bold text-navy-900 mb-4">Our Vision</h3>
-                <p className="text-steel-600 leading-relaxed">
-                  To be the world&apos;s most trusted industrial supply partner, setting the global standard for quality, reliability, and innovation in engineering components and automation solutions.
+              </div>
+            </div>
+
+            <div className="bg-surface p-7 lg:p-8 flex flex-col justify-between gap-6">
+              <div className="flex items-center justify-between">
+                <span className="chip chip-mono">02 / Vision</span>
+                <Globe className="h-5 w-5 text-accent" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold tracking-[-0.02em] text-primary">
+                  Set the sourcing standard
+                </h3>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                  Be a globally trusted industrial supply partner recognized for spec accuracy, clear commercial execution, and dependable component delivery.
                 </p>
-              </CardContent>
-            </Card>
-            <Card className="group border-0 shadow-lg bg-white hover:shadow-xl transition-all hover:-translate-y-1 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
-              <CardContent className="p-8">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-50 to-cyan-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <Award className="h-8 w-8 text-cyan-600" />
-                </div>
-                <h3 className="text-xl font-bold text-navy-900 mb-4">Our Values</h3>
-                <ul className="space-y-3">
-                  {[
-                    { icon: Heart, text: 'Uncompromising quality and precision' },
-                    { icon: ShieldCheck, text: 'Integrity and transparency in every interaction' },
-                    { icon: TrendingUp, text: 'Continuous innovation and improvement' },
-                    { icon: Users, text: 'Customer-centric approach and partnership' },
-                    { icon: Globe, text: 'Environmental responsibility and sustainability' },
-                  ].map((value) => (
-                    <li key={value.text} className="flex items-start gap-3 text-steel-600">
-                      <div className="mt-0.5 shrink-0 w-6 h-6 rounded-full bg-cyan-50 flex items-center justify-center">
-                        <value.icon className="h-3.5 w-3.5 text-cyan-600" />
-                      </div>
-                      <span>{value.text}</span>
+              </div>
+            </div>
+
+            <div className="bg-surface p-7 lg:p-8 flex flex-col justify-between gap-6">
+              <div className="flex items-center justify-between">
+                <span className="chip chip-mono">03 / Values</span>
+                <Award className="h-5 w-5 text-accent" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold tracking-[-0.02em] text-primary">
+                  Built on accountability
+                </h3>
+                <ul className="mt-3 space-y-2.5">
+                  {values.map((value) => (
+                    <li key={value} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                      <span className="mt-2 h-1.5 w-1.5 bg-accent shrink-0" />
+                      <span>{value}</span>
                     </li>
                   ))}
                 </ul>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Statistics */}
-      <section className="py-16 gradient-blue relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-cyan-500/5 via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8">
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center animate-fade-in-up">
-                <div className="text-3xl md:text-4xl font-bold text-cyan-400 mb-1">{stat.value}</div>
-                <div className="text-sm text-[#9fb3c8]">{stat.label}</div>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Timeline */}
-      <section className="py-20 md:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 animate-fade-in-up">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200 mb-4">
-              Our Journey
+      {/* Dark Metrics Strip */}
+      <section className="bg-drafting-dark border-b border-border-dark py-12 lg:py-14">
+        <div className="container-shell">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <p className="section-kicker-dark mb-2">Operational Scale</p>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white">
+                Measured by delivery, not claims.
+              </h2>
+            </div>
+            <span className="hidden sm:block font-mono text-[10px] uppercase tracking-[0.14em] text-[#7c818a]">
+              Zentryo · Metrics
             </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-navy-900 mb-4">A Legacy of Excellence</h2>
-            <p className="text-steel-600 max-w-2xl mx-auto text-lg">From our founding in 2000 to becoming a global industry leader.</p>
           </div>
-          <div className="relative max-w-3xl mx-auto">
-            <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-cyan-500 via-cyan-400 to-navy-600 hidden md:block" />
-            <div className="space-y-12">
-              {milestones.map((milestone, index) => (
-                <div key={milestone.year} className="relative md:pl-20 animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
-                  <div className="hidden md:flex absolute left-4 top-1 w-10 h-10 rounded-full bg-white border-4 border-cyan-500 items-center justify-center shadow-lg shadow-cyan-500/30">
-                    <div className="w-3 h-3 rounded-full bg-cyan-500" />
-                  </div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
-                      {milestone.year}
+          <MetricStrip metrics={stats} tone="dark" />
+        </div>
+      </section>
+
+      {/* Timeline Ledger */}
+      <section className="section-shell border-b border-border bg-surface">
+        <div className="container-shell grid gap-8 lg:grid-cols-12 items-start">
+          <div className="lg:col-span-4">
+            <SectionHeading
+              eyebrow="Timeline"
+              title="A legacy of industrial growth"
+              description="From focused component sourcing to global B2B fulfillment."
+            />
+            <div className="border border-border bg-background divide-y divide-border">
+              <div className="p-4 flex items-center gap-3 text-sm text-primary font-medium">
+                <Clock className="h-4 w-4 text-accent" /> 25+ years operating
+              </div>
+              <div className="p-4 flex items-center gap-3 text-sm text-primary font-medium">
+                <Factory className="h-4 w-4 text-accent" /> Multi-industry coverage
+              </div>
+              <div className="p-4 flex items-center gap-3 text-sm text-primary font-medium">
+                <ShieldCheck className="h-4 w-4 text-accent" /> Quality-led processes
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-8 data-panel">
+            <div className="data-panel-head">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+                Milestone Index
+              </span>
+              <span className="font-mono text-[11px] text-muted-foreground">2000 — 2024</span>
+            </div>
+            <div className="divide-y divide-border">
+              {milestones.map((m, idx) => (
+                <div
+                  key={m.year}
+                  className="grid gap-2 md:grid-cols-[110px_180px_1fr] md:items-start md:gap-6 px-5 py-5 hover:bg-surface-alt/50 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <h3 className="text-xl font-bold text-navy-900">{milestone.title}</h3>
+                    <span className="chip chip-dark chip-mono">{m.year}</span>
                   </div>
-                  <p className="text-steel-600 ml-1">{milestone.description}</p>
+                  <h3 className="text-base font-bold text-primary">{m.title}</h3>
+                  <p className="text-sm leading-6 text-muted-foreground">{m.description}</p>
                 </div>
               ))}
             </div>
@@ -274,55 +297,64 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Team */}
-      <section className="py-20 bg-gradient-to-b from-muted/50 to-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 animate-fade-in-up">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200 mb-4">
-              Leadership Team
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-navy-900 mb-4">Meet the Experts</h2>
-            <p className="text-steel-600 max-w-2xl mx-auto text-lg">Industry veterans dedicated to your success.</p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      {/* Leadership Grid */}
+      <section className="section-shell bg-background">
+        <div className="container-shell">
+          <SectionHeading
+            eyebrow="Leadership"
+            title="Experts behind the supply chain"
+            description="Focused on sourcing accuracy, technical support, and dependable outcomes."
+          />
+          <div className="grid gap-px bg-border border border-border md:grid-cols-2 xl:grid-cols-3">
             {team.map((member) => (
-              <Card key={member.id} className="group border-0 shadow-lg bg-white hover:shadow-xl transition-all hover:-translate-y-1 animate-fade-in-up">
-                <CardContent className="p-6">
-                  <div className="text-center mb-4">
-                    <Image
-                      src="https://images.pexels.com/photos/32845680/pexels-photo-32845680.jpeg?auto=compress&cs=tinysrgb&w=400"
-                      alt={member.name}
-                      width={96}
-                      height={96}
-                      className="rounded-full object-cover mx-auto border-4 border-cyan-100 group-hover:border-cyan-500 transition-colors"
-                    />
+              <article key={member.id} className="bg-surface flex flex-col">
+                <div className="flex items-start gap-4 p-5 border-b border-border">
+                  <div className="h-14 w-14 border border-border bg-surface-dark text-white font-mono text-sm font-bold flex items-center justify-center shrink-0">
+                    {member.name.replace(/^Dr\.\s*/i, '').split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()}
                   </div>
-                  <div className="text-center mb-4">
-                    <h3 className="text-lg font-bold text-navy-900">{member.name}</h3>
-                    <p className="text-cyan-600 text-sm font-medium">{member.designation}</p>
-                    <p className="text-[#829ab1] text-xs mt-1">{member.department}</p>
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
+                      {member.department}
+                    </p>
+                    <h3 className="mt-1 text-base font-bold text-primary">{member.name}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">{member.designation}</p>
                   </div>
-                  <p className="text-steel-500 text-sm text-center leading-relaxed">{member.bio}</p>
-                  <div className="flex justify-center gap-3 mt-4 pt-4 border-t border-steel-100">
-                    <Link href={`mailto:${member.name.toLowerCase().replace(/\s+/g, '.').replace(/^dr\.\s*/i, '')}@zentryo.com`} className="text-[#829ab1] hover:text-cyan-600 transition-colors">
-                      <Mail className="h-4 w-4" />
-                    </Link>
-                    <Link href={siteConfig.social.linkedin} className="text-[#829ab1] hover:text-cyan-600 transition-colors">
-                      <Globe className="h-4 w-4" />
-                    </Link>
+                </div>
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <p className="text-sm leading-6 text-muted-foreground">{member.bio}</p>
+                  <div className="pt-3 border-t border-border flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                      Connect
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={`mailto:${siteConfig.contact.email}`}
+                        className="w-8 h-8 border border-border bg-background flex items-center justify-center text-primary hover:border-primary hover:text-accent transition-colors"
+                        aria-label={`Email ${member.name}`}
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                      </a>
+                      <a
+                        href={siteConfig.social.linkedin}
+                        className="w-8 h-8 border border-border bg-background flex items-center justify-center text-primary hover:border-primary hover:text-accent transition-colors"
+                        aria-label={`${member.name} on LinkedIn`}
+                      >
+                        <Globe className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
       <CTASection
-        heading="Ready to Partner with Industry Leaders?"
-        description="Contact our team today to discover how ZENTRYO can support your industrial component and automation needs. Our experts are standing by."
+        heading="Ready to partner with a dependable industrial supplier?"
+        description="Contact our team to discuss sourcing, technical requirements, compliance documentation, and delivery schedules."
         buttons={[
-          { label: 'Contact Us', href: '/contact', variant: 'primary', icon: <ArrowRight className="h-4 w-4" /> },
+          { label: 'Contact Us', href: '/contact', variant: 'primary' },
           { label: 'Browse Products', href: '/products', variant: 'secondary' },
         ]}
       />

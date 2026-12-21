@@ -1,95 +1,83 @@
 'use client';
 
 import Link from 'next/link';
-
-import { Cpu, Zap, Gauge, Droplets } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight, FileText, Wrench, Settings, Truck } from 'lucide-react';
 
 const solutions = [
   {
-    slug: 'automation-systems',
-    icon: Cpu,
+    code: 'SOL-01',
+    icon: FileText,
+    title: 'Sourcing & Procurement',
+    desc: 'Cross-reference matching against part numbers, drawings, nameplate tags, or multi-line plant BOMs.',
+    href: '/services/supply-chain',
+  },
+  {
+    code: 'SOL-02',
+    icon: Settings,
     title: 'Automation Systems',
-    description: 'End-to-end industrial automation solutions for improved productivity and operational excellence.',
-    features: ['PLC Programming', 'SCADA Systems', 'Robotics Integration', 'Process Control'],
+    desc: 'PLC racks, I/O modules, VFDs, HMIs, and field sensors for line upgrades and maintenance continuity.',
+    href: '/solutions/automation-systems',
   },
   {
-    slug: 'power-generation',
-    icon: Zap,
-    title: 'Power Generation',
-    description: 'Comprehensive solutions for power generation including gas turbine components and auxiliaries.',
-    features: ['Turbine Parts', 'Generator Components', 'Control Systems', 'Balance of Plant'],
+    code: 'SOL-03',
+    icon: Wrench,
+    title: 'MRO & Turnaround Supply',
+    desc: 'Planned overhaul kits and urgent breakdown replenishment coordinated against outage windows.',
+    href: '/services',
   },
   {
-    slug: 'process-control',
-    icon: Gauge,
-    title: 'Process Control',
-    description: 'State-of-the-art process control solutions for precise industrial process management.',
-    features: ['DCS Systems', 'Instrumentation', 'Valve Automation', 'Safety Systems'],
-  },
-  {
-    slug: 'fluid-power',
-    icon: Droplets,
-    title: 'Fluid Power Systems',
-    description: 'Complete fluid power solutions including hydraulic and pneumatic systems for industrial applications.',
-    features: ['Hydraulic Systems', 'Pneumatic Systems', 'Filtration', 'Power Units'],
+    code: 'SOL-04',
+    icon: Truck,
+    title: 'Export & Logistics',
+    desc: 'Packing lists, commercial invoices, COO support, and freight handling to international job sites.',
+    href: '/services/supply-chain',
   },
 ];
 
-
-
 export function SolutionsSection() {
   return (
-    <section className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-sm font-semibold tracking-widest uppercase text-cyan-500 mb-4">
-            Solutions
-          </h2>
-          <h3 className="text-4xl sm:text-5xl font-bold text-navy-900">
-            Engineering Solutions
-          </h3>
-          <p className="mt-4 text-steel-600 max-w-2xl mx-auto">
-            Integrated engineering solutions designed to optimize your industrial operations
-          </p>
+    <section className="bg-surface border-b border-border py-14 lg:py-20">
+      <div className="container-shell">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-6 border-b border-border">
+          <div>
+            <p className="section-kicker mb-3">Solutions · 06</p>
+            <h2 className="section-title">More than a parts catalogue.</h2>
+            <p className="section-desc mt-3">
+              Structured engineering and logistics support designed around how industrial buyers actually procure.
+            </p>
+          </div>
+          <Link href="/solutions" className="btn-outline shrink-0 self-start md:self-auto">
+            Explore Solutions <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 animate-fade-in-up">
-          {solutions.map((sol) => (
-            <div
-              key={sol.slug}
-              className={cn(
-                'group relative p-8 rounded-xl border border-steel-100 bg-white',
-                'hover:border-cyan-200 hover:shadow-xl hover:shadow-cyan-500/5',
-                'transition-all duration-500'
-              )}
+        {/* 2x2 Architectural Solution Plates */}
+        <div className="grid md:grid-cols-2 gap-px bg-border border border-border">
+          {solutions.map((s) => (
+            <Link
+              key={s.code}
+              href={s.href}
+              className="group bg-surface flex flex-col justify-between hover:bg-surface-alt transition-colors"
             >
-              <div className="flex items-start gap-5">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500 to-cyan-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20">
-                  <sol.icon className="h-7 w-7 text-[#ffffff]" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-xl font-bold text-navy-800 mb-2">{sol.title}</h4>
-                  <p className="text-sm text-steel-500 leading-relaxed mb-4">{sol.description}</p>
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-6">
-                    {sol.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-xs text-steel-600">
-                        <span className="w-1 h-1 rounded-full bg-cyan-400 shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href={`/solutions/${sol.slug}`}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-cyan-600 hover:text-cyan-700 transition-colors"
-                  >
-                    Learn more <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
+              <div className="px-6 py-3.5 border-b border-border bg-background flex items-center justify-between">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  {s.code}
+                </span>
+                <s.icon className="h-4 w-4 text-accent" />
               </div>
-            </div>
+              <div className="p-6 sm:p-8 flex-1">
+                <h3 className="text-xl font-bold tracking-[-0.02em] text-primary group-hover:text-accent transition-colors">
+                  {s.title}
+                </h3>
+                <p className="mt-2.5 text-sm text-muted-foreground leading-7 max-w-lg">{s.desc}</p>
+              </div>
+              <div className="px-6 py-4 border-t border-border flex items-center justify-between">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary group-hover:text-accent transition-colors">
+                  View scope
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-primary group-hover:text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
           ))}
         </div>
       </div>

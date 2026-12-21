@@ -3,7 +3,6 @@
 import { useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface ProductPaginationProps {
@@ -52,50 +51,57 @@ export function ProductPagination({ currentPage, totalPages, total, limit }: Pro
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6">
-      <p className="text-sm text-muted-foreground">
-        Showing {start}–{end} of {total} results
+    <div className="border border-border bg-surface px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+        Showing <span className="text-primary font-semibold">{start}–{end}</span> of{' '}
+        <span className="text-primary font-semibold">{total}</span> items
       </p>
-      <div className="flex items-center gap-1">
-        <Button
-          variant="outline"
-          size="icon"
+      <div className="flex items-center gap-px bg-border border border-border">
+        <button
+          type="button"
           disabled={currentPage <= 1}
           onClick={() => goToPage(currentPage - 1)}
-          className="h-8 w-8"
+          className="h-9 w-9 bg-surface hover:bg-surface-alt disabled:opacity-40 flex items-center justify-center text-primary"
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
-        </Button>
+        </button>
         {getVisiblePages().map((page, index) =>
           page === 'ellipsis' ? (
-            <span key={`ellipsis-${index}`} className="px-2 text-muted-foreground text-sm" aria-hidden="true">
-              ...
+            <span
+              key={`ellipsis-${index}`}
+              className="h-9 w-9 bg-surface flex items-center justify-center text-xs text-muted"
+              aria-hidden="true"
+            >
+              …
             </span>
           ) : (
-            <Button
+            <button
               key={page}
-              variant={page === currentPage ? 'default' : 'outline'}
-              size="icon"
+              type="button"
               onClick={() => goToPage(page)}
-              className={cn('h-8 w-8 text-sm', page === currentPage && 'pointer-events-none')}
+              className={cn(
+                'h-9 w-9 font-mono text-xs font-semibold tabular-nums transition-colors',
+                page === currentPage
+                  ? 'bg-primary text-white pointer-events-none'
+                  : 'bg-surface text-primary hover:bg-surface-alt'
+              )}
               aria-label={`Page ${page}`}
               aria-current={page === currentPage ? 'page' : undefined}
             >
               {page}
-            </Button>
+            </button>
           )
         )}
-        <Button
-          variant="outline"
-          size="icon"
+        <button
+          type="button"
           disabled={currentPage >= totalPages}
           onClick={() => goToPage(currentPage + 1)}
-          className="h-8 w-8"
+          className="h-9 w-9 bg-surface hover:bg-surface-alt disabled:opacity-40 flex items-center justify-center text-primary"
           aria-label="Next page"
         >
           <ChevronRight className="h-4 w-4" />
-        </Button>
+        </button>
       </div>
     </div>
   );

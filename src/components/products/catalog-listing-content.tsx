@@ -1,14 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Package } from 'lucide-react';
+import { Package, ArrowUpRight, ArrowLeft } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { productImages, getImageIndex } from '@/lib/utils';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { PageHero } from '@/components/layout/page-hero';
 import { ExternalResults } from '@/components/search/external-results';
 import { getProductsByCatalog } from '@/lib/data-service';
-import type { Product } from '@/types';
 import type { ProductCategoryDef, ProductSubcategoryDef } from '@/lib/product-catalog';
 
 interface CatalogListingContentProps {
@@ -17,22 +14,22 @@ interface CatalogListingContentProps {
   page?: number;
 }
 
-export async function CatalogListingContent({ category, subcategory, page = 1 }: CatalogListingContentProps) {
+export async function CatalogListingContent({
+  category,
+  subcategory,
+  page = 1,
+}: CatalogListingContentProps) {
   const limit = siteConfig.productsPerPage;
-  const [productsResult, allProducts] = await Promise.all([
-    getProductsByCatalog(
-      subcategory?.dataCategories ?? category.dataCategories,
-      subcategory?.dataSubcategories,
-      page,
-      limit
-    ),
-    getProductsByCatalog(category.dataCategories, undefined, 1, 1).catch(() => null),
-  ]);
+  const productsResult = await getProductsByCatalog(
+    subcategory?.dataCategories ?? category.dataCategories,
+    subcategory?.dataSubcategories,
+    page,
+    limit
+  );
 
   const isSubcategory = !!subcategory;
   const title = subcategory ? subcategory.name : category.name;
   const description = subcategory?.description ?? category.description;
-  const query = title;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -51,168 +48,156 @@ export async function CatalogListingContent({ category, subcategory, page = 1 }:
     },
   };
 
-  const totalCategories = category.dataCategories.length;
-
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
-      <section className="relative overflow-hidden gradient-blue">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-24 relative z-10">
-          <Breadcrumbs
-            variant="hero"
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'Products', href: '/products' },
-              { label: category.name, href: `/products/${category.slug}` },
-              ...(subcategory ? [{ label: subcategory.name }] : []),
-            ]}
-          />
-          <div className="max-w-3xl animate-fade-in-up">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
-                <category.icon className="h-8 w-8 text-[#ffffff]" />
-              </div>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-[#ffffff] mb-4">{title}</h1>
-            <p className="text-xl text-[#bcccdc] leading-relaxed">{description}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#ffffff]/15 text-sm text-[#ffffff] font-medium backdrop-blur-sm">
-                <Package className="h-4 w-4" />
-                {productsResult.total.toLocaleString()} products available
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-navy-950/60 to-transparent" />
-      </section>
+      <PageHero
+        eyebrow={isSubcategory ? `Category / ${category.name}` : 'Product Category'}
+        title={title}
+        description={description}
+        crumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Products', href: '/products' },
+          { label: category.name, href: `/products/${category.slug}` },
+          ...(subcategory ? [{ label: subcategory.name }] : []),
+        ]}
+        meta={
+          <>
+            <span className="hero-chip hero-chip-strong hero-chip-mono">
+              {productsResult.total.toLocaleString()} items
+            </span>
+            <span className="hero-chip">{category.subcategories.length} subcategories</span>
+          </>
+        }
+      />
 
-      {/* Subcategory navigation */}
-      <section className="border-b bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center gap-2">
-          {!isSubcategory && category.subcategories.map((sub) => (
-            <Link
-              key={sub.slug}
-              href={`/products/${category.slug}/${sub.slug}`}
-              className="px-4 py-1.5 rounded-full text-sm font-medium bg-navy-50 text-navy-700 hover:bg-cyan-500 hover:text-[#ffffff] transition-colors"
-            >
-              {sub.name}
-            </Link>
-          ))}
+      {/* Subcategory navigation bar */}
+      <section className="border-b border-border bg-surface">
+        <div className="container-shell py-3.5 flex flex-wrap items-center gap-2">
+          {!isSubcategory &&
+            category.subcategories.map((sub) => (
+              <Link
+                key={sub.slug}
+                href={`/products/${category.slug}/${sub.slug}`}
+                className="chip hover:border-primary hover:text-primary transition-colors"
+              >
+                {sub.name}
+              </Link>
+            ))}
           {isSubcategory && (
             <Link
               href={`/products/${category.slug}`}
-              className="px-4 py-1.5 rounded-full text-sm font-medium bg-cyan-50 text-cyan-700 hover:bg-cyan-500 hover:text-[#ffffff] transition-colors"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent hover:underline"
             >
-              ← All {category.name}
+              <ArrowLeft className="h-3.5 w-3.5" /> All {category.name}
             </Link>
           )}
         </div>
       </section>
 
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-shell">
+        <div className="container-shell">
           {productsResult.data.length > 0 ? (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-                <p className="text-sm text-steel-500">
-                  Showing {productsResult.data.length} of {productsResult.total.toLocaleString()} products
-                  {totalCategories > 1 ? ` across ${totalCategories} categories` : ''}
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-border">
+                <p className="font-mono text-xs text-muted-foreground">
+                  Showing <span className="text-primary font-semibold">{productsResult.data.length}</span> of{' '}
+                  <span className="text-primary font-semibold">{productsResult.total.toLocaleString()}</span> items
                 </p>
-                <div className="flex items-center gap-2">
-                  <Link href={`/products?category=${category.slug}`} className="text-sm text-cyan-600 hover:text-cyan-700 font-medium">
-                    View All Filters &rarr;
-                  </Link>
-                </div>
+                <Link
+                  href={`/products?category=${category.slug}`}
+                  className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent hover:underline"
+                >
+                  Open full filters <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
 
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {productsResult.data.map((product, i) => {
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-border border border-border">
+                {productsResult.data.map((product) => {
                   const imgIdx = getImageIndex(product.name);
                   return (
-                    <Link key={product.id} href={`/products/${product.slug}`} className="group animate-fade-in-up" style={{ animationDelay: `${i * 0.03}s` }}>
-                      <Card className="h-full border border-steel-100 hover:border-cyan-300 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2 overflow-hidden">
-                        <div className="relative h-40 overflow-hidden">
-                          <Image
-                            src={productImages[imgIdx]}
-                            alt={product.name}
-                            fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                            className="object-cover transition-transform duration-700 group-hover:scale-110"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
-                        </div>
-                        <CardContent className="p-5">
-                          <h3 className="font-semibold text-navy-900 group-hover:text-cyan-600 transition-colors mb-1 line-clamp-2">{product.name}</h3>
-                          <p className="text-xs text-steel-500 mb-2">{product.brand} | {product.sku}</p>
-                          <p className="text-sm text-steel-600 line-clamp-2">{product.shortDescription}</p>
-                          <div className="flex items-center justify-between mt-3 pt-3 border-t border-steel-100">
-                            <span className="text-xs text-[#829ab1]">MPN: {product.mpn}</span>
-                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                              product.availability === 'in-stock' ? 'bg-emerald-50 text-emerald-600' :
-                              product.availability === 'low-stock' ? 'bg-amber-50 text-amber-600' :
-                              product.availability === 'out-of-stock' ? 'bg-red-50 text-red-600' :
-                              'bg-blue-50 text-blue-600'
-                            }`}>
-                              {product.availability.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                            </span>
-                          </div>
-                        </CardContent>
-                      </Card>
+                    <Link
+                      key={product.id}
+                      href={`/products/${product.slug}`}
+                      className="group bg-surface flex flex-col hover:bg-surface-alt/60 transition-colors"
+                    >
+                      <div className="relative aspect-[4/3] overflow-hidden border-b border-border bg-surface-alt">
+                        <Image
+                          src={productImages[imgIdx]}
+                          alt={product.name}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                        <span className="absolute top-2.5 left-2.5 bg-surface-dark text-white px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
+                          {product.brand}
+                        </span>
+                      </div>
+                      <div className="p-5 flex-1 flex flex-col">
+                        <h3 className="text-[15px] font-bold text-primary group-hover:text-accent transition-colors line-clamp-2">
+                          {product.name}
+                        </h3>
+                        <p className="font-mono text-[10px] text-muted-foreground mt-1.5">
+                          SKU: {product.sku}
+                        </p>
+                        <p className="text-xs text-muted-foreground line-clamp-2 mt-2 flex-1 leading-relaxed">
+                          {product.shortDescription}
+                        </p>
+                      </div>
+                      <div className="px-5 py-3 border-t border-border bg-surface-alt group-hover:bg-primary group-hover:text-white flex items-center justify-between transition-colors">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.06em]">
+                          {product.availability.replace(/-/g, ' ')}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </div>
                     </Link>
                   );
                 })}
               </div>
 
-              {/* Pagination */}
               {productsResult.totalPages > 1 && (
-                <div className="flex items-center justify-between mt-12 pt-6 border-t border-steel-100">
-                  <p className="text-sm text-steel-500">
+                <div className="mt-8 border border-border bg-surface px-5 py-3.5 flex items-center justify-between">
+                  <p className="font-mono text-xs text-muted-foreground tabular-nums">
                     Page {productsResult.page} of {productsResult.totalPages}
                   </p>
                   <div className="flex gap-2">
                     {productsResult.hasPrevPage && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        asChild
-                        className="text-navy-700"
+                      <Link
+                        href={`/products/${category.slug}${subcategory ? `/${subcategory.slug}` : ''}?page=${productsResult.page - 1}`}
+                        className="btn-outline py-1.5 px-3 text-xs"
                       >
-                        <Link href={`/products/${category.slug}${subcategory ? `/${subcategory.slug}` : ''}?page=${productsResult.page - 1}`}>
-                          Previous
-                        </Link>
-                      </Button>
+                        Previous
+                      </Link>
                     )}
                     {productsResult.hasNextPage && (
-                      <Button
-                        size="sm"
-                        asChild
+                      <Link
+                        href={`/products/${category.slug}${subcategory ? `/${subcategory.slug}` : ''}?page=${productsResult.page + 1}`}
+                        className="btn-dark py-1.5 px-3 text-xs"
                       >
-                        <Link href={`/products/${category.slug}${subcategory ? `/${subcategory.slug}` : ''}?page=${productsResult.page + 1}`}>
-                          Next
-                        </Link>
-                      </Button>
+                        Next
+                      </Link>
                     )}
                   </div>
                 </div>
               )}
             </>
           ) : (
-            <div className="text-center py-20">
-              <div className="w-20 h-20 rounded-full bg-navy-50 flex items-center justify-center mx-auto mb-4">
-                <Package className="h-10 w-10 text-navy-300" />
-              </div>
-              <h2 className="text-2xl font-bold text-navy-900 mb-2">No Products Found in Catalog</h2>
-              <p className="text-steel-500 mb-6">No products currently available in this {isSubcategory ? 'subcategory' : 'category'} in our catalog. Check sourced products from our network below.</p>
-              <Link href="/products">
-                <Button className="bg-navy-950 hover:bg-[#0a1f42] text-[#ffffff]">Browse All Products</Button>
+            <div className="empty-state">
+              <Package className="h-10 w-10 text-muted mx-auto" />
+              <h3>No direct catalog items yet</h3>
+              <p>Browse our full catalogue or review network-sourced items below.</p>
+              <Link href="/products" className="btn-primary mt-5">
+                Browse All Products
               </Link>
             </div>
           )}
 
           <div className="mt-12">
-            <ExternalResults query={query} />
+            <ExternalResults query={title} />
           </div>
         </div>
       </section>

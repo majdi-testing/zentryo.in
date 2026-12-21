@@ -2,9 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { Search, Loader2, ArrowRight, Globe } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { Search, Loader2, ArrowUpRight, Globe, FileText } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -20,7 +18,6 @@ interface SearchResult {
   brand: string;
   sku: string;
   isExternal?: boolean;
-  rfqSlug?: string;
 }
 
 interface SearchCommandProps {
@@ -29,302 +26,239 @@ interface SearchCommandProps {
 }
 
 const SEARCH_CACHE = new Map<string, SearchResult[]>();
-let searchCachePromise: Promise<SearchResult[]> | null = null;
 
-async function loadAllSearchProducts(): Promise<SearchResult[]> {
-  if (searchCachePromise) return searchCachePromise;
-  searchCachePromise = fetch('/api/products/featured')
-    .then(r => r.json())
-    .then((data: { id: string; slug: string; name: string; brand: string; category: string; sku: string }[]) =>
-      data.map(p => ({
-        id: p.id,
-        name: p.name,
-        slug: `/products/${p.slug}`,
-        category: p.category,
-        brand: p.brand,
-        sku: p.sku,
-      }))
-    )
-    .catch(() => [])
-    .finally(() => { searchCachePromise = null; });
-  return searchCachePromise;
+async function loadSearchProducts(): Promise<SearchResult[]> {
+  const cached = SEARCH_CACHE.get('all');
+  if (cached) return cached;
+  const data = await fetch('/api/products/featured').then((r) => r.json()).catch(() => []);
+  const results = (data || []).map((p: { id: string; slug: string; name: string; brand: string; category: string; sku: string }) => ({
+    id: p.id,
+    name: p.name,
+    slug: `/products/${p.slug}`,
+    category: p.category,
+    brand: p.brand,
+    sku: p.sku,
+  }));
+  SEARCH_CACHE.set('all', results);
+  return results;
 }
 
 export function SearchCommand({ open, onOpenChange }: SearchCommandProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [externalResults, setExternalResults] = useState<SearchResult[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [isExternalSearching, setIsExternalSearching] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [searching, setSearching] = useState(false);
+  const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const totalResults = results.length + externalResults.length;
+  const total = results.length + externalResults.length;
 
-  const performSearch = useCallback(async (searchQuery: string) => {
-    if (!searchQuery.trim()) {
+  const performSearch = useCallback(async (q: string) => {
+    if (!q.trim()) {
       setResults([]);
       setExternalResults([]);
-      setIsSearching(false);
-      setIsExternalSearching(false);
+      setSearching(false);
       return;
     }
-
-    setIsSearching(true);
-    setIsExternalSearching(true);
-    const lower = searchQuery.toLowerCase();
-    const allProducts = await loadAllSearchProducts();
-    const filtered = allProducts.filter(
-      (p) =>
-        p.name.toLowerCase().includes(lower) ||
-        p.brand.toLowerCase().includes(lower) ||
-        p.sku.toLowerCase().includes(lower) ||
-        p.category.toLowerCase().includes(lower)
-    );
+    setSearching(true);
+    const lower = q.toLowerCase();
+    const all = await loadSearchProducts();
+    const filtered = all
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(lower) ||
+          p.brand.toLowerCase().includes(lower) ||
+          p.sku.toLowerCase().includes(lower) ||
+          p.category.toLowerCase().includes(lower)
+      )
+      .slice(0, 12);
     setResults(filtered);
-    setIsSearching(false);
 
     try {
-      const res = await fetch(`/api/external-search?q=${encodeURIComponent(searchQuery)}&page=1`);
+      const res = await fetch(`/api/external-search?q=${encodeURIComponent(q)}&page=1`);
       const data = await res.json();
       if (data.data?.length) {
-        const ext: SearchResult[] = data.data.map((p: { id: string; name: string; brand: string; category: string; sku: string; shortDescription: string }) => ({
-          id: `ext-${p.id}`,
-          name: p.name,
-          slug: `/rfq?productName=${encodeURIComponent(p.name)}&productSKU=${p.sku}`,
-          category: p.category,
-          brand: p.brand,
-          sku: p.sku,
-          isExternal: true,
-          rfqSlug: `/rfq?productName=${encodeURIComponent(p.name)}&productSKU=${p.sku}`,
-        }));
-        setExternalResults(ext);
+        setExternalResults(
+          data.data
+            .map((p: { id: string; name: string; brand: string; category: string; sku: string }) => ({
+              id: `ext-${p.id}`,
+              name: p.name,
+              brand: p.brand,
+              category: p.category,
+              sku: p.sku,
+              slug: `/rfq?productName=${encodeURIComponent(p.name)}&productSKU=${encodeURIComponent(p.sku)}`,
+              isExternal: true,
+            }))
+            .slice(0, 6)
+        );
+      } else {
+        setExternalResults([]);
       }
     } catch {
       setExternalResults([]);
-    } finally {
-      setIsExternalSearching(false);
     }
-    setSelectedIndex(0);
+    setSearching(false);
+    setSelected(0);
   }, []);
 
   const handleChange = (value: string) => {
     setQuery(value);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => performSearch(value), 300);
+    if (debounce.current) clearTimeout(debounce.current);
+    debounce.current = setTimeout(() => performSearch(value), 280);
   };
 
   useEffect(() => {
     if (open) {
-      const focusTimer = setTimeout(() => inputRef.current?.focus(), 100);
-      const resetTimer = setTimeout(() => {
-        setQuery('');
-        setResults([]);
-        setExternalResults([]);
-      }, 0);
-      return () => {
-        clearTimeout(focusTimer);
-        clearTimeout(resetTimer);
-      };
+      const t = setTimeout(() => inputRef.current?.focus(), 60);
+      return () => clearTimeout(t);
     }
   }, [open]);
 
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
+  useEffect(() => () => {
+    if (debounce.current) clearTimeout(debounce.current);
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex((prev) => Math.min(prev + 1, totalResults - 1));
-    } else if (e.key === 'ArrowUp') {
+      setSelected((v) => Math.min(v + 1, Math.max(0, total - 1)));
+    }
+    if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((prev) => Math.max(prev - 1, 0));
-    } else if (e.key === 'Enter') {
-      const allResults = [...results, ...externalResults];
-      if (allResults[selectedIndex]) {
-        onOpenChange(false);
-      }
+      setSelected((v) => Math.max(v - 1, 0));
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl top-[15%] translate-y-0 p-0 gap-0 rounded-xl overflow-hidden">
+      <DialogContent className="max-w-2xl top-[10%] translate-y-0 p-0 gap-0 overflow-hidden border border-primary bg-surface">
         <DialogHeader className="sr-only">
-          <DialogTitle>Search Products</DialogTitle>
+          <DialogTitle>Search products</DialogTitle>
         </DialogHeader>
-        <div className="flex items-center gap-3 px-4 border-b border-steel-100">
-          <Search className="h-5 w-5 text-[#829ab1] shrink-0" />
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-border bg-surface-alt">
+          <Search className="h-4.5 w-4.5 text-accent shrink-0" />
           <input
             ref={inputRef}
-            type="text"
-            placeholder="Search products, brands, categories..."
             value={query}
             onChange={(e) => handleChange(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="flex-1 py-4 text-base text-navy-900 placeholder-steel-400 bg-transparent border-0 outline-none focus:outline-none"
+            placeholder="Search by SKU, brand, part number, or category..."
+            className="flex-1 text-sm font-medium text-primary placeholder:text-muted bg-transparent border-0 outline-none"
             aria-label="Search products"
-            role="combobox"
-            aria-expanded={totalResults > 0}
-            aria-controls="search-results"
           />
-          {(isSearching || isExternalSearching) && (
-            <Loader2 className="h-4 w-4 animate-spin text-cyan-500" />
-          )}
+          {searching && <Loader2 className="h-4 w-4 animate-spin text-accent" />}
         </div>
 
-        {query && (
-          <div
-            id="search-results"
-            role="listbox"
-            className={cn(
-              'max-h-96 overflow-y-auto',
-              totalResults === 0 && !isExternalSearching && 'p-8 text-center'
-            )}
-          >
+        {query ? (
+          <div className="max-h-[60vh] overflow-y-auto">
             {results.length > 0 && (
-              <>
-                <div className="px-4 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#829ab1]">
-                  Zentryo Catalog
-                </div>
-                <ul>
-                  {results.map((result, index) => (
-                    <li key={`cat-${result.id}-${index}`} role="option" aria-selected={index === selectedIndex}>
+              <div>
+                <p className="px-5 py-2.5 bg-background border-b border-border font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-muted-foreground">
+                  Zentryo Catalogue
+                </p>
+                <ul className="divide-y divide-border">
+                  {results.map((r, i) => (
+                    <li key={r.id + i}>
                       <Link
-                        href={result.slug}
+                        href={r.slug}
                         onClick={() => onOpenChange(false)}
-                        className={cn(
-                          'flex items-center justify-between px-4 py-2.5 transition-colors',
-                          index === selectedIndex
-                            ? 'bg-navy-50'
-                            : 'hover:bg-navy-50'
-                        )}
+                        className={`flex items-center gap-3 px-5 py-3.5 transition-colors ${selected === i ? 'bg-accent-soft' : 'hover:bg-surface-alt'}`}
                       >
+                        <div className="w-8 h-8 border border-border bg-background flex items-center justify-center shrink-0">
+                          <Search className="h-3.5 w-3.5 text-accent" />
+                        </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-navy-900 truncate">
-                            {result.name}
-                          </p>
-                          <p className="text-xs text-steel-500 mt-0.5">
-                            {result.brand} &middot; {result.category} &middot;{' '}
-                            <span className="font-mono">{result.sku}</span>
+                          <p className="text-sm font-semibold text-primary truncate">{r.name}</p>
+                          <p className="font-mono text-[11px] text-muted-foreground mt-0.5 truncate">
+                            {r.brand} · {r.category} · {r.sku}
                           </p>
                         </div>
-                        <ArrowRight className="h-4 w-4 text-[#829ab1] shrink-0 ml-3" />
+                        <ArrowUpRight className="h-4 w-4 text-muted shrink-0" />
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </>
-            )}
-
-            {isExternalSearching && results.length > 0 && (
-              <div className="px-4 py-2 flex items-center gap-2 text-xs text-cyan-600">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                Searching network sources...
               </div>
             )}
 
             {externalResults.length > 0 && (
-              <>
-                <div className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-cyan-600 flex items-center gap-1.5">
-                  <Globe className="h-3 w-3" />
-                  Sourced Products
-                </div>
-                <ul>
-                  {externalResults.map((result, i) => {
+              <div>
+                <p className="px-5 py-2.5 bg-background border-y border-border font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-accent flex items-center gap-1.5">
+                  <Globe className="h-3 w-3" /> Network Sourcing Results
+                </p>
+                <ul className="divide-y divide-border">
+                  {externalResults.map((r, i) => {
                     const idx = results.length + i;
                     return (
-                      <li key={`ext-${result.id}-${i}`} role="option" aria-selected={idx === selectedIndex}>
+                      <li key={r.id}>
                         <Link
-                          href={result.rfqSlug || result.slug}
+                          href={r.slug}
                           onClick={() => onOpenChange(false)}
-                          className={cn(
-                            'flex items-center justify-between px-4 py-2.5 transition-colors',
-                            idx === selectedIndex
-                              ? 'bg-cyan-50'
-                              : 'hover:bg-cyan-50'
-                          )}
+                          className={`flex items-center gap-3 px-5 py-3.5 transition-colors ${selected === idx ? 'bg-accent-soft' : 'hover:bg-surface-alt'}`}
                         >
+                          <div className="w-8 h-8 border border-accent-border bg-accent-soft flex items-center justify-center shrink-0">
+                            <FileText className="h-3.5 w-3.5 text-accent" />
+                          </div>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="text-sm font-medium text-navy-900 truncate">
-                                {result.name}
-                              </p>
-                              <Badge className="shrink-0 text-[10px] bg-cyan-600 text-[#ffffff] border-none px-1.5 py-0">
-                                Sourced
-                              </Badge>
-                            </div>
-                            <p className="text-xs text-steel-500 mt-0.5">
-                              {result.brand} &middot; {result.category}
+                            <p className="text-sm font-semibold text-primary truncate">{r.name}</p>
+                            <p className="font-mono text-[11px] text-muted-foreground mt-0.5 truncate">
+                              {r.brand} · {r.category} · RFQ
                             </p>
                           </div>
-                          <span className="text-[10px] font-medium text-cyan-600 shrink-0 ml-2">
-                            Get Quote
+                          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-accent shrink-0">
+                            Quote
                           </span>
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
-              </>
+              </div>
             )}
 
-            {totalResults === 0 && !isExternalSearching && (
-              <p className="text-sm text-steel-500">
-                No products found for &quot;{query}&quot;
+            {total === 0 && !searching && (
+              <p className="px-5 py-10 text-center text-sm text-muted-foreground">
+                No direct matches for “{query}”. Try viewing the full catalogue or submitting an RFQ.
               </p>
             )}
 
-            {query && (
-              <div className="border-t border-steel-100 px-4 py-2">
-                <Link
-                  href={`/products?search=${encodeURIComponent(query)}`}
-                  onClick={() => onOpenChange(false)}
-                  className="flex items-center justify-center gap-1.5 text-sm font-medium text-cyan-600 hover:text-cyan-700 transition-colors py-1"
-                >
-                  <Search className="h-3.5 w-3.5" />
-                  View all results for &ldquo;{query}&rdquo;
-                </Link>
-              </div>
-            )}
+            <div className="px-5 py-3.5 bg-surface-alt border-t border-border flex items-center justify-between gap-4">
+              <Link
+                href={`/products?search=${encodeURIComponent(query)}`}
+                onClick={() => onOpenChange(false)}
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary hover:text-accent transition-colors"
+              >
+                All results for “{query}” <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/rfq"
+                onClick={() => onOpenChange(false)}
+                className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent hover:underline"
+              >
+                Send RFQ →
+              </Link>
+            </div>
           </div>
-        )}
-
-        {!query && (
-          <div className="p-4 text-center">
-            <p className="text-sm text-[#829ab1]">
-              Type to search products, brands, or categories
+        ) : (
+          <div className="p-6">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-3">
+              Quick Categories
             </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-border border border-border">
+              {['Bearings', 'Valves', 'Automation', 'Sensors', 'Turbine Parts', 'Hydraulics', 'Pneumatics', 'Electrical'].map((term) => (
+                <Link
+                  key={term}
+                  href={`/products?search=${encodeURIComponent(term)}`}
+                  onClick={() => onOpenChange(false)}
+                  className="bg-surface px-3 py-2.5 text-xs font-semibold text-primary hover:bg-surface-alt hover:text-accent transition-colors"
+                >
+                  {term}
+                </Link>
+              ))}
+            </div>
           </div>
         )}
-
-        <div className="border-t border-steel-100 px-4 py-2.5 flex items-center gap-4 text-xs text-steel-500">
-          <span>
-            <kbd className="px-1.5 py-0.5 rounded border border-steel-200 bg-steel-50 font-mono text-steel-600">
-              &uarr;
-            </kbd>
-            <kbd className="px-1.5 py-0.5 rounded border border-steel-200 bg-steel-50 font-mono text-steel-600 ml-0.5">
-              &darr;
-            </kbd>
-            <span className="ml-1">Navigate</span>
-          </span>
-          <span>
-            <kbd className="px-1.5 py-0.5 rounded border border-steel-200 bg-steel-50 font-mono text-steel-600">
-              Enter
-            </kbd>
-            <span className="ml-1">Open</span>
-          </span>
-          <span>
-            <kbd className="px-1.5 py-0.5 rounded border border-steel-200 bg-steel-50 font-mono text-steel-600">
-              Esc
-            </kbd>
-            <span className="ml-1">Close</span>
-          </span>
-        </div>
       </DialogContent>
     </Dialog>
   );

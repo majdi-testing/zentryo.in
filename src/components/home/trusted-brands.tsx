@@ -1,55 +1,56 @@
 'use client';
 
-
-
-import { cn } from '@/lib/utils';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 
 const brands = [
-  'GE', 'Siemens', 'ABB', 'Honeywell', 'Rolls-Royce',
-  'SKF', 'Parker', 'Bosch Rexroth', 'Emerson', 'Schneider',
+  { name: 'Siemens', slug: 'siemens' },
+  { name: 'ABB', slug: 'abb' },
+  { name: 'SKF', slug: 'skf' },
+  { name: 'Bosch Rexroth', slug: 'bosch-rexroth' },
+  { name: 'Schneider Electric', slug: 'schneider-electric' },
+  { name: 'Honeywell', slug: 'honeywell' },
+  { name: 'Emerson', slug: 'emerson' },
+  { name: 'Parker', slug: 'parker' },
+  { name: 'Danfoss', slug: 'danfoss' },
+  { name: 'Festo', slug: 'festo' },
 ];
 
 export function TrustedBrands() {
   return (
-    <section className="py-16 bg-white border-y border-steel-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-10 animate-fade-in-up">
-          <h2 className="text-sm font-semibold tracking-widest uppercase text-steel-500">
-            Trusted Manufacturers & Partners
-          </h2>
-        </div>
+    <section className="bg-background border-b border-border py-8 lg:py-10">
+      <div className="container-shell">
+        <div className="border border-border bg-border grid lg:grid-cols-12 gap-px">
+          {/* Header Box */}
+          <div className="lg:col-span-3 bg-surface-alt p-5 flex flex-col justify-between gap-2">
+            <div>
+              <p className="section-kicker">OEM Reference</p>
+              <p className="text-sm font-bold text-primary mt-2">Manufacturers we source</p>
+            </div>
+            <Link
+              href="/brands"
+              className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent hover:text-accent-hover transition-colors"
+            >
+              All brands <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
 
-        <div className="relative overflow-hidden">
-          <div className="flex gap-8 animate-scroll-left" style={{ width: 'max-content' }}>
-            {[...brands, ...brands].map((brand, i) => (
-              <div
-                key={`${brand}-${i}`}
-                className={cn(
-                  'flex items-center justify-center h-16 px-8 rounded-lg border border-steel-100',
-                  'bg-white hover:border-cyan-200 hover:bg-cyan-50/50 transition-colors'
-                )}
+          {/* 5x2 Brand Grid Box */}
+          <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-5 gap-px bg-border">
+            {brands.map((brand) => (
+              <Link
+                key={brand.slug}
+                href={`/products?search=${encodeURIComponent(brand.name)}`}
+                className="group bg-surface px-4 py-4 flex items-center justify-center text-center hover:bg-surface-dark hover:text-white transition-colors"
               >
-                <span className="text-lg font-bold text-navy-700 tracking-wide whitespace-nowrap">
-                  {brand}
+                <span className="text-[13px] font-bold tracking-[-0.01em] text-primary/85 group-hover:text-white transition-colors">
+                  {brand.name}
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes scroll-left {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-scroll-left {
-          animation: scroll-left 30s linear infinite;
-        }
-        .animate-scroll-left:hover {
-          animation-play-state: paused;
-        }
-      `}</style>
     </section>
   );
 }

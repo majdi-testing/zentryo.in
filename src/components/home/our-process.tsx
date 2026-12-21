@@ -1,63 +1,48 @@
 'use client';
 
-import { FileText, FileCheck, Cog, Truck, ShieldCheck, Phone } from 'lucide-react';
+import { Mail, SearchCheck, FileText, Package } from 'lucide-react';
 
 const steps = [
-  { icon: FileText, title: 'Submit Inquiry', description: 'Share your requirements through our RFQ form or direct contact. Include specifications, quantities, and target delivery timeline.' },
-  { icon: FileCheck, title: 'Technical Review', description: 'Our engineering team reviews your requirements, identifies the right products, and prepares a comprehensive solution proposal.' },
-  { icon: Cog, title: 'Quotation & Confirmation', description: 'Receive a detailed quotation with pricing, lead times, and terms. Confirm to initiate procurement and order processing.' },
-  { icon: ShieldCheck, title: 'Quality Check', description: 'Every product undergoes rigorous quality inspection, OEM verification, and documentation before dispatch.' },
-  { icon: Truck, title: 'Logistics & Delivery', description: 'We handle global shipping, customs clearance, and door-step delivery with real-time tracking available.' },
-  { icon: Phone, title: 'After-Sales Support', description: 'Dedicated support team assists with installation guidance, warranty claims, and ongoing technical queries.' },
+  { icon: Mail, step: '01', title: 'Share Requirement', desc: 'Send part numbers, OEM brand, nameplate photos, or a BOM via RFQ, email, or WhatsApp.' },
+  { icon: SearchCheck, step: '02', title: 'Verify & Source', desc: 'Our team confirms part compatibility, stock availability, and genuine sourcing routes.' },
+  { icon: FileText, step: '03', title: 'Commercial Quote', desc: 'Receive a clear quotation detailing unit price, lead time, Incoterms, and documents.' },
+  { icon: Package, step: '04', title: 'Inspect & Dispatch', desc: 'Pre-dispatch quantity checks, protective industrial packing, and tracked global shipping.' },
 ];
 
 export function OurProcess() {
   return (
-    <section className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-sm font-semibold tracking-widest uppercase text-cyan-500 mb-4">
-            How It Works
-          </h2>
-          <h3 className="text-4xl sm:text-5xl font-bold text-navy-900">
-            Our Procurement Process
-          </h3>
-          <p className="mt-4 text-steel-600 max-w-2xl mx-auto">
-            From inquiry to delivery — a streamlined process designed for industrial procurement
+    <section className="bg-background border-b border-border py-14 lg:py-20">
+      <div className="container-shell">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-6 border-b border-border">
+          <div>
+            <p className="section-kicker mb-3">Workflow · 07</p>
+            <h2 className="section-title">How procurement runs with us.</h2>
+          </div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            04-Step Controlled Process
           </p>
         </div>
 
-        <div className="relative animate-fade-in-up">
-          <div className="absolute left-8 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-400 via-cyan-200 to-transparent hidden md:block" />
-
-          <div className="space-y-12">
-            {steps.map((step, i) => (
-              <div key={step.title} className="relative md:flex items-start gap-8 group">
-                <div className="hidden md:flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-cyan-600 shadow-lg shadow-cyan-500/20 shrink-0 z-10 group-hover:scale-110 transition-transform duration-300">
-                  <step.icon className="h-7 w-7 text-[#ffffff]" />
-                </div>
-
-                <div className="flex items-start gap-4 md:hidden mb-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-cyan-600 shadow-lg shadow-cyan-500/20 flex items-center justify-center shrink-0">
-                    <step.icon className="h-6 w-6 text-[#ffffff]" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-cyan-500 uppercase tracking-wider">Step {i + 1}</span>
-                    <h4 className="text-lg font-bold text-navy-900">{step.title}</h4>
-                  </div>
-                </div>
-
-                <div className="hidden md:flex absolute -left-6 top-0 flex-col items-center">
-                  <span className="text-xs font-bold text-cyan-500 bg-white px-2 py-0.5 rounded-full border border-cyan-200">0{i + 1}</span>
-                </div>
-
-                <div className="md:pt-3 flex-1">
-                  <h4 className="text-xl font-bold text-navy-900 mb-2 hidden md:block">{step.title}</h4>
-                  <p className="text-steel-600 leading-relaxed md:pl-0">{step.description}</p>
-                </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border border border-border">
+          {steps.map((s) => (
+            <div
+              key={s.step}
+              className="group bg-surface p-6 sm:p-7 border-t-2 border-t-transparent hover:border-t-accent transition-colors flex flex-col justify-between gap-8"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-2xl font-bold text-primary tabular-nums group-hover:text-accent transition-colors">
+                  {s.step}
+                </span>
+                <span className="w-10 h-10 border border-border bg-background flex items-center justify-center">
+                  <s.icon className="h-4.5 w-4.5 text-primary group-hover:text-accent transition-colors" />
+                </span>
               </div>
-            ))}
-          </div>
+              <div>
+                <h3 className="text-base font-bold tracking-[-0.015em] text-primary">{s.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-6">{s.desc}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

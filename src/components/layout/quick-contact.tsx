@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { X, Send, Phone, Mail, User, HelpCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { X, Send, Mail } from 'lucide-react';
+import { siteInfo } from '@/constants/navigation';
 
 export function QuickContact() {
   const [open, setOpen] = useState(false);
@@ -20,16 +20,14 @@ export function QuickContact() {
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      if (data.mailto) {
-        window.location.href = data.mailto;
-      }
+      if (data.mailto) window.location.href = data.mailto;
       setSent(true);
     } catch {
       const subject = encodeURIComponent(`Quick Contact: ${form.name}`);
       const body = encodeURIComponent(
         `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone || 'N/A'}\n\nMessage:\n${form.message}`
       );
-      window.location.href = `mailto:support@zentryo.in?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${siteInfo.email}?subject=${subject}&body=${body}`;
       setSent(true);
     } finally {
       setLoading(false);
@@ -39,102 +37,112 @@ export function QuickContact() {
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-2 bg-cyan-500 hover:bg-cyan-600 text-[#ffffff] px-3 py-4 rounded-l-lg shadow-lg transition-all hover:pr-4 group"
+        className="fixed left-0 top-1/2 -translate-y-1/2 z-40 hidden md:flex items-center gap-2 bg-primary text-white border-y border-r border-border-dark px-2 py-4 hover:bg-accent transition-colors"
         aria-label="Quick Contact"
       >
-        <HelpCircle className="h-5 w-5" />
-        <span className="text-xs font-semibold whitespace-nowrap overflow-hidden max-w-0 group-hover:max-w-[80px] transition-all duration-300">
-          Quick Contact
+        <Mail className="h-3.5 w-3.5" />
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] [writing-mode:vertical-rl] rotate-180">
+          Quick RFQ
         </span>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-end sm:pr-6">
-          <div className="fixed inset-0 bg-black/30" onClick={() => setOpen(false)} />
-          <div className={cn(
-            'relative z-10 bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:w-96 overflow-hidden',
-            'animate-fade-in-up'
-          )}>
-            <div className="flex items-center justify-between p-4 border-b border-steel-100">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-cyan-500 flex items-center justify-center">
-                  <HelpCircle className="h-4 w-4 text-[#ffffff]" />
-                </div>
-                <h3 className="font-semibold text-navy-900 text-sm">Quick Contact</h3>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-end sm:pr-6 sm:pb-6">
+          <div className="fixed inset-0 bg-black/45" onClick={() => setOpen(false)} />
+          <div className="relative z-10 bg-surface border border-primary shadow-2xl w-full sm:w-[390px] overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface-dark text-white">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+                  Direct Desk
+                </p>
+                <p className="text-sm font-bold mt-0.5">Quick sourcing enquiry</p>
               </div>
-              <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg hover:bg-steel-50 text-[#829ab1] hover:text-navy-900 transition-colors">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="p-1.5 border border-[#323741] text-[#b4b7be] hover:text-white hover:border-white transition-colors"
+                aria-label="Close quick contact"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {sent ? (
               <div className="p-8 text-center">
-                <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-3">
-                  <Send className="h-6 w-6 text-green-600" />
+                <div className="w-12 h-12 border border-accent-border bg-accent-soft flex items-center justify-center mx-auto mb-3">
+                  <Send className="h-5 w-5 text-accent" />
                 </div>
-                <p className="text-navy-900 font-semibold mb-1">Message Sent!</p>
-                <p className="text-steel-500 text-sm">We&apos;ll get back to you shortly.</p>
+                <p className="text-primary font-bold">Enquiry recorded</p>
+                <p className="text-muted-foreground text-sm mt-1">Our team will revert with availability and quote details.</p>
                 <button
-                  onClick={() => { setOpen(false); setSent(false); }}
-                  className="mt-4 text-sm text-cyan-600 hover:text-cyan-700 font-medium"
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    setSent(false);
+                  }}
+                  className="btn-outline mt-5"
                 >
-                  Close
+                  Close window
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="p-4 space-y-3">
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#829ab1]" />
+              <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
+                <div>
+                  <label className="field-label" htmlFor="qc-name">Name *</label>
                   <input
+                    id="qc-name"
                     required
-                    placeholder="Your Name"
+                    placeholder="Your full name"
                     value={form.name}
-                    onChange={(e) => setForm(p => ({ ...p, name: e.target.value }))}
-                    className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-steel-200 bg-steel-50 text-navy-900 placeholder-steel-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500"
+                    onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                    className="field-control h-10"
                   />
                 </div>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#829ab1]" />
+                <div>
+                  <label className="field-label" htmlFor="qc-email">Work email *</label>
                   <input
+                    id="qc-email"
                     type="email"
                     required
-                    placeholder="Email Address"
+                    placeholder="you@company.com"
                     value={form.email}
-                    onChange={(e) => setForm(p => ({ ...p, email: e.target.value }))}
-                    className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-steel-200 bg-steel-50 text-navy-900 placeholder-steel-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500"
+                    onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                    className="field-control h-10"
                   />
                 </div>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#829ab1]" />
+                <div>
+                  <label className="field-label" htmlFor="qc-phone">Phone / WhatsApp</label>
                   <input
-                    placeholder="Phone (optional)"
+                    id="qc-phone"
+                    placeholder="+91 ..."
                     value={form.phone}
-                    onChange={(e) => setForm(p => ({ ...p, phone: e.target.value }))}
-                    className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-steel-200 bg-steel-50 text-navy-900 placeholder-steel-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500"
+                    onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                    className="field-control h-10"
                   />
                 </div>
-                <textarea
-                  required
-                  rows={3}
-                  placeholder="How can we help?"
-                  value={form.message}
-                  onChange={(e) => setForm(p => ({ ...p, message: e.target.value }))}
-                  className="w-full px-3 py-2.5 text-sm rounded-lg border border-steel-200 bg-steel-50 text-navy-900 placeholder-steel-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 resize-none"
-                />
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-600 text-[#ffffff] text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
-                >
-                  {loading ? 'Sending...' : <><Send className="h-4 w-4" /> Send Message</>}
+                <div>
+                  <label className="field-label" htmlFor="qc-msg">Requirement *</label>
+                  <textarea
+                    id="qc-msg"
+                    required
+                    rows={3}
+                    placeholder="Part number, brand, quantity..."
+                    value={form.message}
+                    onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
+                    className="field-control"
+                  />
+                </div>
+                <button type="submit" disabled={loading} className="btn-primary w-full justify-center disabled:opacity-60">
+                  {loading ? 'Sending...' : (
+                    <>
+                      <Send className="h-4 w-4" /> Send enquiry
+                    </>
+                  )}
                 </button>
               </form>
             )}
-
-            <div className="px-4 pb-3 text-center">
-              <a href="mailto:support@zentryo.in" className="text-xs text-[#829ab1] hover:text-cyan-600 transition-colors">support@zentryo.in</a>
-            </div>
           </div>
         </div>
       )}

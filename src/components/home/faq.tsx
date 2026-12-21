@@ -1,87 +1,78 @@
 'use client';
 
 import Link from 'next/link';
-
-import { ArrowRight, HelpCircle } from 'lucide-react';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
+import { ArrowUpRight, Plus, Minus } from 'lucide-react';
+import { useState } from 'react';
 
 const faqs = [
   {
-    id: 'lead-time',
-    question: 'What is the typical lead time for industrial components?',
-    answer: 'Lead times vary by product category. Standard in-stock items ship within 24-48 hours. Made-to-order components typically require 4-8 weeks. Contact our sales team for specific lead time information.',
+    q: 'How do I request a quote?',
+    a: 'Submit an RFQ on our website with the part number, brand, quantity, and delivery location. You can also email or message us on WhatsApp directly.',
   },
   {
-    id: 'shipping',
-    question: 'Do you offer international shipping?',
-    answer: 'Yes, ZENTRYO ships to over 80 countries worldwide. We have established logistics partnerships ensuring reliable delivery across all major industrial markets, including North America, Europe, Middle East, and Asia-Pacific.',
+    q: 'Can you source by part number or brand?',
+    a: 'Yes. Share the manufacturer name, part/model number, or a clear nameplate photo. Our sourcing team helps confirm and locate the exact match.',
   },
   {
-    id: 'certifications',
-    question: 'What quality certifications do your products carry?',
-    answer: 'ZENTRYO is ISO 9001:2024 and ISO 14001:2024 certified. Our products carry relevant industry certifications including API, CE, ATEX, and AS9100D where applicable, ensuring compliance with global standards.',
+    q: 'Do you supply OEM and equivalent parts?',
+    a: 'We can source genuine OEM components as well as vetted equivalent alternatives where suitable. State your preference in the enquiry.',
   },
   {
-    id: 'sourcing',
-    question: 'Can you source non-stock or obsolete components?',
-    answer: 'Yes, our global sourcing network can locate hard-to-find and obsolete components. Contact our sourcing team with your requirements and we will leverage our extensive manufacturer network to find solutions.',
+    q: 'Do you ship internationally?',
+    a: 'Yes, we handle both domestic and international deliveries. Mention your destination country and preferred Incoterms for an accurate quote.',
   },
   {
-    id: 'returns',
-    question: 'What is your return policy?',
-    answer: 'We offer a 30-day return policy for standard components in original condition. Custom and made-to-order items are subject to our manufacturing return policy. All returns require prior authorization.',
-  },
-  {
-    id: 'quote',
-    question: 'How can I request a quote (RFQ)?',
-    answer: 'You can submit an RFQ through our website, email us at quotes@zentryo.com, or call our sales team. We typically respond within 4 hours during business hours with competitive pricing.',
+    q: 'What details should I include in an RFQ?',
+    a: 'Include part number/model, brand, required quantity, application context (if helpful), delivery location, and any mandatory certification or documentation.',
   },
 ];
 
 export function FAQSection() {
+  const [open, setOpen] = useState<number | null>(0);
   return (
-    <section className="py-24 bg-steel-50">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-sm font-semibold tracking-widest uppercase text-cyan-500 mb-4">
-            FAQ
-          </h2>
-          <h3 className="text-4xl sm:text-5xl font-bold text-navy-900">
-            Frequently Asked Questions
-          </h3>
-        </div>
+    <section className="bg-background border-b border-border py-14 lg:py-20">
+      <div className="container-shell">
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-4">
+            <p className="section-kicker mb-3">FAQ · 11</p>
+            <h2 className="section-title">Common questions.</h2>
+            <p className="section-desc mt-3">
+              Straight answers on sourcing, OEM verification, quoting, and international dispatch.
+            </p>
+            <Link href="/faq" className="btn-outline mt-6">
+              All FAQs <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
 
-        <div>
-          <Accordion type="single" collapsible className="w-full">
-            {faqs.map((faq) => (
-              <AccordionItem key={faq.id} value={faq.id} className="bg-white border border-steel-100 rounded-lg mb-3 px-6 data-[state=open]:border-cyan-200 transition-colors">
-                <AccordionTrigger className="text-left text-base font-semibold text-navy-800 hover:text-cyan-600 hover:no-underline py-5">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-steel-500 leading-relaxed pb-5">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-
-        <div className="text-center mt-12 animate-fade-in-up">
-          <div className="inline-flex items-center gap-2 p-4 rounded-xl bg-white border border-steel-100">
-            <HelpCircle className="h-5 w-5 text-cyan-500" />
-            <span className="text-sm text-steel-600">Have more questions?</span>
-            <Button asChild variant="link" className="text-cyan-600 font-semibold p-0 h-auto">
-              <Link href="/contact">
-                Visit our contact page
-                <ArrowRight className="ml-1 h-3.5 w-3.5" />
-              </Link>
-            </Button>
+          <div className="lg:col-span-8 border border-border bg-surface divide-y divide-border">
+            {faqs.map((faq, i) => {
+              const isOpen = open === i;
+              return (
+                <div key={faq.q} className={isOpen ? 'border-l-2 border-l-accent' : ''}>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left hover:bg-surface-alt/60 transition-colors"
+                    aria-expanded={isOpen}
+                  >
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span className="font-mono text-[11px] font-semibold text-accent shrink-0">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-[15px] font-bold text-primary">{faq.q}</span>
+                    </div>
+                    <span className="w-8 h-8 border border-border bg-background flex items-center justify-center shrink-0 text-primary">
+                      {isOpen ? <Minus className="h-3.5 w-3.5 text-accent" /> : <Plus className="h-3.5 w-3.5" />}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 pl-[3.65rem] text-sm text-muted-foreground leading-7 max-w-3xl">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

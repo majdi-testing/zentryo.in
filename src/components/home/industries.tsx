@@ -1,73 +1,61 @@
 'use client';
 
 import Link from 'next/link';
-
-import { Zap, Fuel, Ship, Bolt, Factory, Beaker, Pickaxe, Plane } from 'lucide-react';
-import Image from 'next/image';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight, Factory, Fuel, Ship, Zap, FlaskConical, Hammer } from 'lucide-react';
 
 const industries = [
-  { slug: 'power-generation', name: 'Power Generation', description: 'Turbine parts, generators, and control systems for power generation.', icon: Zap, image: 'https://images.pexels.com/photos/12270481/pexels-photo-12270481.jpeg?auto=compress&cs=tinysrgb&w=800' },
-  { slug: 'oil-gas', name: 'Oil & Gas', description: 'Valves, instrumentation, and safety systems for upstream and downstream.', icon: Fuel, image: 'https://images.pexels.com/photos/15970032/pexels-photo-15970032.jpeg?auto=compress&cs=tinysrgb&w=800' },
-  { slug: 'marine', name: 'Marine', description: 'Marine-grade components and propulsion system parts.', icon: Ship, image: 'https://images.pexels.com/photos/12583030/pexels-photo-12583030.jpeg?auto=compress&cs=tinysrgb&w=800' },
-  { slug: 'energy', name: 'Energy', description: 'Renewable and conventional energy infrastructure components.', icon: Bolt, image: 'https://images.pexels.com/photos/9893727/pexels-photo-9893727.jpeg?auto=compress&cs=tinysrgb&w=800' },
-  { slug: 'manufacturing', name: 'Manufacturing', description: 'Automation, bearings, and precision components for production.', icon: Factory, image: 'https://images.pexels.com/photos/19233057/pexels-photo-19233057.jpeg?auto=compress&cs=tinysrgb&w=800' },
-  { slug: 'chemical', name: 'Chemical', description: 'Process control, valves, and corrosion-resistant equipment.', icon: Beaker, image: 'https://images.pexels.com/photos/6754758/pexels-photo-6754758.jpeg?auto=compress&cs=tinysrgb&w=800' },
-  { slug: 'mining', name: 'Mining', description: 'Heavy-duty components for mineral extraction and processing.', icon: Pickaxe, image: 'https://images.pexels.com/photos/18500079/pexels-photo-18500079.jpeg?auto=compress&cs=tinysrgb&w=800' },
-  { slug: 'aerospace', name: 'Aerospace', description: 'High-precision certified components for aerospace applications.', icon: Plane, image: 'https://images.pexels.com/photos/30210231/pexels-photo-30210231.jpeg?auto=compress&cs=tinysrgb&w=800' },
+  { code: 'SEC-01', icon: Zap, name: 'Power Generation', desc: 'Gas & steam turbine spares, control systems, and auxiliary plant components.', slug: 'power-generation' },
+  { code: 'SEC-02', icon: Fuel, name: 'Oil & Gas', desc: 'High-pressure valves, instrumentation, seals, and upstream/downstream spares.', slug: 'oil-gas' },
+  { code: 'SEC-03', icon: Ship, name: 'Marine & Offshore', desc: 'Corrosion-resistant hardware, pumps, bearings, and engine-room spares.', slug: 'marine' },
+  { code: 'SEC-04', icon: Factory, name: 'Manufacturing', desc: 'PLC/HMI modules, sensors, drives, pneumatics, and line MRO essentials.', slug: 'manufacturing' },
+  { code: 'SEC-05', icon: FlaskConical, name: 'Chemical & Process', desc: 'Flow control, process transmitters, manifolds, and specialty alloy fittings.', slug: 'chemical' },
+  { code: 'SEC-06', icon: Hammer, name: 'Mining & Metals', desc: 'Heavy-duty bearings, couplings, gear assemblies, and filtration hardware.', slug: 'mining' },
 ];
-
-
 
 export function IndustriesSection() {
   return (
-    <section className="py-24 bg-steel-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-sm font-semibold tracking-widest uppercase text-cyan-500 mb-4">
-            Industries
-          </h2>
-          <h3 className="text-4xl sm:text-5xl font-bold text-navy-900">
-            Industries We Serve
-          </h3>
-          <p className="mt-4 text-steel-600 max-w-2xl mx-auto">
-            Comprehensive industrial solutions tailored to the unique demands of each sector
-          </p>
+    <section className="bg-drafting-dark text-white border-b border-border-dark py-14 lg:py-20">
+      <div className="container-shell">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-6 border-b border-border-dark">
+          <div>
+            <p className="section-kicker-dark mb-3">Sectors Served · 04</p>
+            <h2 className="text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-[1.06] tracking-[-0.03em] text-white">
+              Engineered for harsh operating plants.
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#a1a6af] max-w-2xl leading-relaxed">
+              Supporting procurement and maintenance teams in continuous-duty industries where spec accuracy matters.
+            </p>
+          </div>
+          <Link href="/industries" className="btn-outline-dark shrink-0 self-start md:self-auto">
+            All Industries <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in-up">
-          {industries.map((industry) => (
-            <div key={industry.slug}>
-              <Link
-                href={`/industries/${industry.slug}`}
-                className={cn(
-                  'group block relative overflow-hidden rounded-xl min-h-[260px]',
-                  'hover:shadow-xl hover:shadow-navy-900/20',
-                  'transition-all duration-500'
-                )}
-              >
-                <Image
-                  src={industry.image}
-                  alt={industry.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent" />
-                <div className="relative z-10 flex flex-col h-full min-h-[260px] p-6 justify-end">
-                  <div className="w-12 h-12 rounded-xl bg-cyan-500/30 flex items-center justify-center mb-4 group-hover:bg-cyan-500/40 transition-colors">
-                    <industry.icon className="h-6 w-6 text-cyan-400" />
-                  </div>
-                  <h4 className="text-lg font-bold text-[#ffffff] mb-2">{industry.name}</h4>
-                  <p className="text-sm text-[#9fb3c8] leading-relaxed flex-1">{industry.description}</p>
-                  <span className="inline-flex items-center gap-1 text-cyan-400 text-sm font-medium mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                    Learn more <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </Link>
-            </div>
+        {/* 3x2 Dark Hairline Box Matrix */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border-dark border border-border-dark">
+          {industries.map((ind) => (
+            <Link
+              key={ind.slug}
+              href={`/industries/${ind.slug}`}
+              className="group bg-surface-dark-alt p-6 sm:p-7 flex flex-col justify-between gap-8 border-t-2 border-t-transparent hover:border-t-accent hover:bg-[#1d2128] transition-colors"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-[#7c818a]">
+                  {ind.code}
+                </span>
+                <ind.icon className="h-5 w-5 text-accent" />
+              </div>
+
+              <div>
+                <h3 className="text-lg font-bold tracking-[-0.015em] text-white group-hover:text-white transition-colors">
+                  {ind.name}
+                </h3>
+                <p className="mt-2 text-sm text-[#9ca1aa] leading-relaxed">{ind.desc}</p>
+                <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#d5d8dd] group-hover:text-accent transition-colors">
+                  View sector <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </Link>
           ))}
         </div>
       </div>

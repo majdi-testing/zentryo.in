@@ -2,194 +2,218 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, CheckCircle, ShieldCheck, Truck, Package, Phone } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowUpRight, Search, ShieldCheck, Truck, Clock, Globe, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
-const stats = [
-  { icon: Package, value: '50,000+', label: 'Products' },
-  { icon: ShieldCheck, value: 'ISO 9001', label: 'Certified' },
-  { icon: Truck, value: '99.7%', label: 'Delivery Rate' },
-  { icon: CheckCircle, value: '80+', label: 'Countries Served' },
+const proofBar = [
+  { code: '01', icon: ShieldCheck, label: 'Genuine Sourcing', value: 'OEM & verified equivalents' },
+  { code: '02', icon: Truck, label: 'Export Dispatch', value: 'Air, sea & courier documentation' },
+  { code: '03', icon: Clock, label: 'Fast RFQ Desk', value: 'Clear pricing & lead times' },
+  { code: '04', icon: Globe, label: 'Multi-Sector Supply', value: 'Power, O&G, Marine & Mfg' },
 ];
 
-const highlights = [
-  { label: 'OEM Spare Parts', value: 'Authentic, traceable & certified' },
-  { label: 'Automation Systems', value: 'PLC, sensors & controls' },
-  { label: 'Gas Turbine Parts', value: 'Hot gas path & combustion' },
+const quickTags = ['Bearings', 'PLC Modules', 'Valves', 'Turbine Parts', 'Sensors'];
+
+const capabilities = [
+  { label: 'Indexed Parts', value: '93K+', sub: 'Real SKUs' },
+  { label: 'Categories', value: '09', sub: 'Core lines' },
+  { label: 'Sourcing', value: 'B2B', sub: 'BOM & single part' },
+  { label: 'Dispatch', value: 'EXW+', sub: 'Global Incoterms' },
 ];
 
 export function HomeHero() {
+  const router = useRouter();
+  const [q, setQ] = useState('');
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const query = q.trim();
+    router.push(query ? `/products?search=${encodeURIComponent(query)}` : '/products');
+  }
+
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden -mt-16 lg:-mt-24">
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 w-full h-[120%] -top-[10%]">
-          <Image
-            src="https://images.pexels.com/photos/19233057/pexels-photo-19233057.jpeg?auto=compress&cs=tinysrgb&w=1920"
-            fill
-            className="object-cover"
-            loading="eager"
-            priority
-            alt="Advanced manufacturing and automation facility"
-            sizes="100vw"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-950/90 via-navy-950/60 to-navy-950/30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-950/60 via-transparent to-navy-950/85" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.06),transparent_55%)]" />
-      </div>
-
-      <div
-        className="absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}
-      />
-
-      <div className="absolute top-24 left-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl dark:blur-xl" />
-      <div className="absolute bottom-24 right-10 w-96 h-96 bg-cyan-400/5 rounded-full blur-3xl dark:blur-xl" />
-      <div className="absolute top-1/3 right-1/4 w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
-      <div className="absolute top-1/4 left-1/3 w-1 h-1 bg-cyan-300 rounded-full animate-ping" style={{ animationDelay: '1s' }} />
-
-      <div className="absolute inset-0 pointer-events-none">
-        <svg className="absolute top-40 right-20 w-64 h-64 text-[#ffffff]/[0.02]" viewBox="0 0 200 200" fill="none">
-          <circle cx="100" cy="100" r="80" stroke="currentColor" strokeWidth="0.5" />
-          <circle cx="100" cy="100" r="50" stroke="currentColor" strokeWidth="0.5" />
-          <circle cx="100" cy="100" r="20" stroke="currentColor" strokeWidth="0.5" />
-        </svg>
-        <svg className="absolute bottom-40 left-20 w-48 h-48 text-[#ffffff]/[0.02]" viewBox="0 0 100 100" fill="none">
-          <rect x="10" y="10" width="80" height="80" stroke="currentColor" strokeWidth="0.5" />
-          <rect x="20" y="20" width="60" height="60" stroke="currentColor" strokeWidth="0.5" />
-        </svg>
-      </div>
-
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-28">
-        <div className="grid lg:grid-cols-[1fr_360px] gap-12 items-center">
-          <div className="max-w-3xl">
-            <div className="animate-fade-in-up">
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase text-cyan-400 bg-cyan-400/10 border border-cyan-400/20">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
-                </span>
-                Global Industrial Excellence
-              </span>
+    <section className="bg-drafting border-b border-border py-6 lg:py-8">
+      <div className="container-shell">
+        {/* Outer architectural frame */}
+        <div className="border border-border bg-border">
+          {/* Top thin specification bar */}
+          <div className="bg-surface border-b border-border px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="flex items-center gap-3">
+              <span className="h-2 w-2 bg-accent" aria-hidden="true" />
+              <span className="font-semibold text-primary">Zentryo Industrial Procurement</span>
+              <span className="hidden sm:inline text-border-strong">/</span>
+              <span className="hidden sm:inline">Automation · Mechanical · Turbine Spares</span>
             </div>
-
-            <h1 className="mt-6 text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight animate-fade-in-up">
-              <span className="text-[#ffffff]">Powering</span>{' '}
-              <span className="gradient-text text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-cyan-300 to-cyan-400">
-                Industry
-              </span>
-              <br />
-              <span className="text-[#ffffff]">with Precision</span>
-            </h1>
-
-            <p className="mt-7 text-lg sm:text-xl text-[#ffffff] max-w-2xl leading-relaxed animate-fade-in-up bg-navy-950/40 backdrop-blur-sm rounded-xl px-5 py-4 border border-[#ffffff]/10">
-              ZENTRYO delivers premium industrial engineering components, automation systems,
-              and technical solutions to power plants, oil &amp; gas, marine, and manufacturing
-              industries across 80+ countries worldwide.
-            </p>
-
-            <div className="mt-10 flex flex-wrap gap-4 animate-fade-in-up">
-              <Button
-                asChild
-                size="lg"
-                className="bg-cyan-500 hover:bg-cyan-600 text-[#ffffff] font-semibold px-8 py-6 text-base shadow-lg shadow-cyan-500/25 group"
-              >
-                <Link href="/products">
-                  Explore Products
-                  <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-[#ffffff]/20 text-[#ffffff] hover:bg-[#ffffff]/10 hover:text-[#ffffff] bg-transparent px-8 py-6 text-base"
-              >
-                <Link href="/contact">
-                  Request Quote
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-[#ffffff]/20 text-[#ffffff] hover:bg-[#ffffff]/10 hover:text-[#ffffff] bg-transparent px-6 py-6 text-base"
-              >
-                <Link href="/contact" className="gap-2">
-                  <Phone className="h-5 w-5" />
-                  Call Now
-                </Link>
-              </Button>
-            </div>
-
-            <div className="mt-10 grid sm:grid-cols-3 gap-3 animate-fade-in-up">
-              {highlights.map((h) => (
-                <div
-                  key={h.label}
-                  className="rounded-xl bg-[#ffffff]/5 border border-[#ffffff]/10 backdrop-blur-sm px-4 py-3"
-                >
-                  <div className="text-sm font-semibold text-[#ffffff]">{h.label}</div>
-                  <div className="text-xs text-[#829ab1] mt-0.5">{h.value}</div>
-                </div>
-              ))}
+            <div className="flex items-center gap-3">
+              <span className="tabular-nums">CAT / 2026</span>
+              <span className="text-border-strong">|</span>
+              <span className="text-primary font-semibold">IN → GLOBAL</span>
             </div>
           </div>
 
-          <div className="hidden lg:flex flex-col gap-4 animate-fade-in-up">
-            <div className="rounded-2xl bg-[#ffffff]/5 border border-[#ffffff]/10 backdrop-blur-xl p-6">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-                  <ShieldCheck className="h-5 w-5 text-[#ffffff]" />
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-[#ffffff]">Trusted Worldwide</div>
-                  <div className="text-xs text-[#829ab1]">Since 2000</div>
+          {/* Main asymmetric hero box grid */}
+          <div className="grid lg:grid-cols-12 gap-px bg-border">
+            {/* LEFT 7-col Primary Statement & Search Console Box */}
+            <div className="lg:col-span-7 bg-surface p-6 sm:p-9 lg:p-12 flex flex-col justify-between gap-8">
+              <div>
+                <p className="section-kicker mb-5">B2B Engineering &amp; Spare Parts Supply</p>
+                <h1 className="text-[clamp(2.35rem,5vw,4.25rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-primary max-w-[14ch] text-balance">
+                  Industrial parts, sourced right.
+                </h1>
+                <p className="mt-5 text-[15px] sm:text-[16px] leading-[1.68] text-muted-foreground max-w-[54ch]">
+                  Find automation modules, bearings, valves, hydraulics, and gas turbine spares against part numbers or full BOMs — backed by practical technical verification and export-ready delivery.
+                </p>
+              </div>
+
+              {/* Integrated box search console */}
+              <div className="border border-border-strong bg-background p-3 sm:p-4">
+                <form onSubmit={onSubmit}>
+                  <label
+                    htmlFor="hero-search"
+                    className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-2.5"
+                  >
+                    <span>Part Finder / Catalogue Lookup</span>
+                    <span className="hidden sm:inline text-primary">SKU · MPN · Brand</span>
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-accent" />
+                      <input
+                        id="hero-search"
+                        value={q}
+                        onChange={(e) => setQ(e.target.value)}
+                        placeholder="e.g. SKF 6205, Siemens S7, gate valve..."
+                        className="w-full h-12 pl-10 pr-4 bg-surface border border-border-strong text-sm font-medium text-primary placeholder:text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/15"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="btn-dark h-12 px-6 shrink-0 whitespace-nowrap"
+                    >
+                      Search <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </form>
+
+                <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted mr-1">
+                    Quick:
+                  </span>
+                  {quickTags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/products?search=${encodeURIComponent(tag)}`}
+                      className="px-2.5 py-1 bg-surface border border-border text-[11px] font-medium text-primary hover:border-primary hover:bg-surface-alt transition-colors"
+                    >
+                      {tag}
+                    </Link>
+                  ))}
                 </div>
               </div>
 
-              <div className="space-y-3">
-                {stats.map((stat) => (
-                  <div key={stat.label} className="flex items-center gap-3">
-                    <stat.icon className="h-4 w-4 text-cyan-400 shrink-0" />
-                    <div className="flex-1">
-                      <div className="text-sm font-bold text-[#ffffff]">{stat.value}</div>
-                      <div className="text-xs text-[#829ab1]">{stat.label}</div>
+              {/* Action row */}
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/rfq" className="btn-primary h-11 px-6">
+                  Submit RFQ <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <Link href="/products" className="btn-outline h-11 px-6">
+                  Browse Full Catalogue
+                </Link>
+                <span className="hidden sm:inline-flex items-center gap-2 ml-auto font-mono text-[11px] text-muted-foreground">
+                  <span className="h-1.5 w-1.5 bg-[#16a34a]" aria-hidden="true" />
+                  Typical reply &lt; 24 hrs
+                </span>
+              </div>
+            </div>
+
+            {/* RIGHT 5-col Stacked Media + Spec Box Grid */}
+            <div className="lg:col-span-5 grid grid-rows-[1fr_auto] gap-px bg-border">
+              {/* Top Industrial Photo Box */}
+              <div className="relative bg-surface-dark min-h-[260px] sm:min-h-[320px] lg:min-h-[340px] overflow-hidden group">
+                <Image
+                  src="/images/catalog/gas-turbine-hero.jpg"
+                  alt="GE LM2500 industrial gas turbine engine cutaway"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#111316]/85 via-[#111316]/15 to-transparent" />
+                {/* Top corner crisp tag */}
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                  <span className="bg-surface-dark/90 border border-white/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+                    FIG 01 · Supply Ops
+                  </span>
+                  <span className="bg-accent px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-white">
+                    OEM / MRO
+                  </span>
+                </div>
+                {/* Bottom architectural caption */}
+                <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d5d8dd] mb-1.5">
+                    Core Focus
+                  </p>
+                  <p className="text-lg sm:text-xl font-bold leading-snug tracking-[-0.02em] text-white max-w-sm">
+                    Automation, rotating equipment, valves &amp; electrical spares.
+                  </p>
+                </div>
+              </div>
+
+              {/* Bottom 2x2 Architectural Spec Matrix */}
+              <div className="grid grid-cols-2 gap-px bg-border">
+                {capabilities.map((cap, idx) => (
+                  <div
+                    key={cap.label}
+                    className={`p-4 sm:p-5 flex flex-col justify-between ${
+                      idx === 0 ? 'bg-surface-dark text-white' : 'bg-surface text-primary'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                        idx === 0 ? 'text-[#9ba0a8]' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {cap.label}
+                    </span>
+                    <div className="mt-3 flex items-baseline justify-between gap-2">
+                      <span
+                        className={`text-2xl sm:text-[26px] font-extrabold tracking-[-0.03em] tabular-nums ${
+                          idx === 0 ? 'text-white' : 'text-primary'
+                        }`}
+                      >
+                        {cap.value}
+                      </span>
+                      <span
+                        className={`text-[11px] font-medium text-right ${
+                          idx === 0 ? 'text-accent' : 'text-muted-foreground'
+                        }`}
+                      >
+                        {cap.sub}
+                      </span>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
-
-            <div className="rounded-2xl bg-gradient-to-br from-cyan-500/20 to-cyan-600/10 border border-cyan-400/20 backdrop-blur-xl p-6">
-              <div className="text-sm font-semibold text-[#ffffff] mb-1">Need Engineering Support?</div>
-              <p className="text-xs text-[#9fb3c8] leading-relaxed mb-4">
-                24/7 technical assistance from our in-house engineering team.
-              </p>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-1.5 text-cyan-400 text-sm font-semibold hover:text-cyan-300 transition-colors"
-              >
-                Talk to an Engineer <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
           </div>
-        </div>
-      </div>
 
-      <div className="absolute bottom-0 left-0 right-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#ffffff]/10 border border-[#ffffff]/10 rounded-t-xl overflow-hidden backdrop-blur-md">
-            {stats.map((stat) => (
+          {/* Bottom 4-column Proof Ledger Strip */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border border-t border-border">
+            {proofBar.map((item) => (
               <div
-                key={stat.label}
-                className="flex items-center gap-3 px-5 py-4 bg-navy-950/60"
+                key={item.code}
+                className="bg-surface px-5 py-4 flex items-center gap-4 hover:bg-surface-alt transition-colors"
               >
-                <stat.icon className="h-5 w-5 text-cyan-400 shrink-0" />
-                <div>
-                  <div className="text-base font-bold text-[#ffffff] leading-none">{stat.value}</div>
-                  <div className="text-xs text-[#829ab1] mt-1">{stat.label}</div>
+                <div className="w-10 h-10 border border-border bg-background flex items-center justify-center shrink-0">
+                  <item.icon className="h-4.5 w-4.5 text-accent" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[10px] font-semibold text-accent">{item.code}</span>
+                    <p className="text-[13px] font-bold text-primary truncate">{item.label}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">{item.value}</p>
                 </div>
               </div>
             ))}

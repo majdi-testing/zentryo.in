@@ -2,9 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Search, HelpCircle } from 'lucide-react';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PageHero } from '@/components/layout/page-hero';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { getFAQs } from '@/lib/repository';
 import type { FAQ } from '@/types';
@@ -20,83 +18,95 @@ export function FAQContent() {
 
   const categories = [...new Set(faqs.map((f) => f.category))];
   const filtered = search
-    ? faqs.filter((f) => f.question.toLowerCase().includes(search.toLowerCase()) || f.answer.toLowerCase().includes(search.toLowerCase()))
+    ? faqs.filter(
+        (f) =>
+          f.question.toLowerCase().includes(search.toLowerCase()) ||
+          f.answer.toLowerCase().includes(search.toLowerCase())
+      )
     : faqs;
 
   return (
     <>
-      <section className="relative overflow-hidden gradient-blue">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'FAQ' }]} />
-          <div className="max-w-3xl animate-fade-in-up">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#ffffff] mb-4">Frequently Asked Questions</h1>
-            <p className="text-xl text-[#bcccdc] leading-relaxed">
-              Find answers to common questions about our products, services, ordering process, and more.
-            </p>
-          </div>
-          <div className="relative max-w-xl mt-8">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#829ab1]" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search FAQs..."
-              className="pl-12 h-14 text-base bg-[#ffffff]/10 border-[#ffffff]/20 text-[#ffffff] placeholder:text-[#829ab1] focus-visible:ring-cyan-400"
-            />
-          </div>
+      <PageHero
+        eyebrow="Help Desk"
+        title="Frequently asked questions"
+        description="Straight answers covering part sourcing, OEM verification, quoting, international shipping, and documentation."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'FAQ' }]}
+        meta={
+          <span className="hero-chip hero-chip-strong hero-chip-mono">
+            {faqs.length} answers
+          </span>
+        }
+      >
+        <div className="relative max-w-xl">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-accent" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search questions (e.g. shipping, OEM, RFQ)..."
+            className="field-control pl-10"
+          />
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-950/80 to-transparent" />
-      </section>
+      </PageHero>
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-shell">
+        <div className="container-shell">
           {search && (
-            <p className="text-sm text-steel-500 mb-6 animate-fade-in-up">
-              {filtered.length} result{filtered.length !== 1 ? 's' : ''} for &ldquo;{search}&rdquo;
+            <p className="font-mono text-xs text-muted-foreground mb-5">
+              {filtered.length} result{filtered.length !== 1 ? 's' : ''} for “{search}”
             </p>
           )}
 
           {filtered.length > 0 ? (
-            <div className="grid lg:grid-cols-2 gap-8">
+            <div className="grid lg:grid-cols-2 gap-6 items-start">
               {categories.map((category) => {
                 const catFaqs = filtered.filter((f) => f.category === category);
                 if (catFaqs.length === 0) return null;
                 return (
-                  <div key={category} className="animate-fade-in-up">
-                    <h2 className="text-xl font-bold text-navy-900 mb-4 flex items-center gap-2">
-                      <HelpCircle className="h-5 w-5 text-cyan-500" />
-                      {category}
-                    </h2>
-                    <Accordion type="single" collapsible className="space-y-2">
-                      {catFaqs.map((faq) => (
-                        <AccordionItem key={faq.id} value={faq.id} className="border border-steel-100 rounded-lg px-4">
-                          <AccordionTrigger className="text-sm font-medium text-navy-900 hover:text-cyan-600 hover:no-underline">
-                            {faq.question}
-                          </AccordionTrigger>
-                          <AccordionContent className="text-sm text-steel-600 leading-relaxed">
-                            {faq.answer}
-                          </AccordionContent>
-                        </AccordionItem>
-                      ))}
-                    </Accordion>
+                  <div key={category} className="data-panel">
+                    <div className="data-panel-head">
+                      <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary flex items-center gap-2">
+                        <HelpCircle className="h-3.5 w-3.5 text-accent" />
+                        {category}
+                      </h2>
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {catFaqs.length}
+                      </span>
+                    </div>
+                    <div className="px-5">
+                      <Accordion type="single" collapsible>
+                        {catFaqs.map((faq) => (
+                          <AccordionItem key={faq.id} value={faq.id}>
+                            <AccordionTrigger className="text-sm text-primary">
+                              {faq.question}
+                            </AccordionTrigger>
+                            <AccordionContent className="text-sm text-muted-foreground leading-7">
+                              {faq.answer}
+                            </AccordionContent>
+                          </AccordionItem>
+                        ))}
+                      </Accordion>
+                    </div>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="text-center py-20">
-              <HelpCircle className="h-16 w-16 text-[#9fb3c8] mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-navy-900 mb-2">No Results Found</h2>
-              <p className="text-steel-500 mb-6">No FAQs match your search criteria. Try different keywords.</p>
-              <Button onClick={() => setSearch('')} variant="outline" className="border-navy-200">Clear Search</Button>
+            <div className="empty-state">
+              <HelpCircle className="h-10 w-10 text-muted mx-auto" />
+              <h3>No matching questions</h3>
+              <p>Try a different keyword or reach out directly to our desk.</p>
+              <button type="button" onClick={() => setSearch('')} className="btn-outline mt-5">
+                Clear Search
+              </button>
             </div>
           )}
         </div>
       </section>
 
       <CTASection
-        heading="Still Have Questions?"
-        description="Our team is ready to provide personalized answers to your specific questions."
+        heading="Still have questions?"
+        description="Contact our team directly with your part number or commercial inquiry."
       />
     </>
   );

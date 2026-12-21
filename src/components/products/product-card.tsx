@@ -1,10 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Circle, HelpCircle, FileText } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { ArrowUpRight, FileText, Globe } from 'lucide-react';
 import { cn, getAvailabilityColor, getAvailabilityLabel, truncate, productImages } from '@/lib/utils';
 import type { Product, ExternalProduct } from '@/types';
 
@@ -23,112 +20,117 @@ const sourceLabels: Record<string, string> = {
 export function ProductCard({ product, viewMode = 'grid', isExternal }: ProductCardProps) {
   const extProduct = product as ExternalProduct;
   const isExt = isExternal || ('isExternal' in product && product.isExternal === true);
-  const imageIndex = product.name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % productImages.length;
-  const imageSrc = isExt && (extProduct as ExternalProduct).imageUrl
-    ? (extProduct as ExternalProduct).imageUrl
-    : productImages[imageIndex];
+  const imageIndex =
+    product.name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % productImages.length;
+  const imageSrc =
+    isExt && extProduct.imageUrl ? extProduct.imageUrl : productImages[imageIndex];
 
   const rfqHref = isExt
-    ? `/rfq?productName=${encodeURIComponent(product.name)}&productSKU=${product.sku}&requirements=${encodeURIComponent(product.shortDescription || '')}`
+    ? `/rfq?productName=${encodeURIComponent(product.name)}&productSKU=${encodeURIComponent(product.sku)}&requirements=${encodeURIComponent(product.shortDescription || '')}`
     : '';
 
-  const source = isExt ? (product as ExternalProduct).source : '';
+  const source = isExt ? extProduct.source : '';
 
-  const cardContent = (
-    <Card
+  const body = (
+    <article
       className={cn(
-        'overflow-hidden border-muted transition-all duration-500 h-full flex flex-col',
-        'hover:shadow-xl hover:-translate-y-2 hover:border-primary/30',
-        viewMode === 'list' && 'flex flex-row'
+        'group bg-surface border border-border transition-colors hover:border-primary h-full flex overflow-hidden',
+        viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'
       )}
     >
+      {/* Media Box */}
       <div
         className={cn(
-          'relative overflow-hidden',
-          viewMode === 'grid' ? 'h-48 w-full' : 'h-40 w-40 shrink-0'
+          'relative overflow-hidden bg-surface-alt shrink-0',
+          viewMode === 'grid'
+            ? 'aspect-[4/3] w-full border-b border-border'
+            : 'aspect-[4/3] sm:aspect-auto sm:w-52 sm:border-r border-b sm:border-b-0 border-border'
         )}
       >
         <img
           src={imageSrc}
           alt={product.name}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
-        {isExt ? (
-          <Badge className="absolute top-2 left-2 text-xs bg-cyan-600 hover:bg-cyan-700 text-[#ffffff] border-none">
-            Sourced
-          </Badge>
-        ) : product.tags.includes('featured') && (
-          <Badge variant="secondary" className="absolute top-2 left-2 text-xs">
+        <span
+          className={cn(
+            'absolute top-2.5 left-2.5 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]',
+            isExt ? 'bg-accent text-white' : 'bg-surface-dark text-white'
+          )}
+        >
+          {isExt ? 'Sourced' : product.brand}
+        </span>
+        {!isExt && product.tags.includes('featured') && (
+          <span className="absolute top-2.5 right-2.5 bg-accent text-white px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.08em]">
             Featured
-          </Badge>
+          </span>
         )}
-        <div className="absolute bottom-2 left-2">
-          <Badge variant="secondary" className="text-xs bg-background/90 backdrop-blur-sm">
-            {product.category}
-          </Badge>
-        </div>
       </div>
-      <CardContent className="flex flex-col gap-2 p-4 flex-1">
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-base leading-tight line-clamp-2">
+
+      {/* Content Box */}
+      <div className="flex flex-col flex-1 min-w-0">
+        <div className="p-4 sm:p-5 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              {product.category}
+            </span>
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.05em] px-1.5 py-0.5 rounded-[2px]',
+                isExt
+                  ? 'text-[#92400e] bg-[#fffbeb] border border-[#fde68a]'
+                  : getAvailabilityColor(product.availability)
+              )}
+            >
+              {isExt ? 'Confirm Stock' : getAvailabilityLabel(product.availability)}
+            </span>
+          </div>
+
+          <h3 className="text-[15px] font-bold text-primary leading-snug tracking-[-0.015em] group-hover:text-accent transition-colors line-clamp-2">
             {product.name}
           </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">{product.brand}</p>
-        </div>
-        {isExt && (
-          <p className="text-sm text-muted-foreground line-clamp-2">
-            {truncate(product.shortDescription, 120)}
+
+          <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+            {truncate(product.shortDescription || '', viewMode === 'list' ? 170 : 100)}
           </p>
-        )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          {isExt && (
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-muted-foreground">
             <span className="inline-flex items-center gap-1">
-              <FileText className="h-3 w-3" />
+              <FileText className="h-3 w-3 text-accent" />
               {product.sku}
             </span>
-          )}
-          {isExt && source ? (
-            <span className="inline-flex items-center gap-1">
-              {sourceLabels[source] || source}
-            </span>
-          ) : !isExt && (
-            <span className="text-xs text-muted-foreground">SKU: {product.sku}</span>
-          )}
-        </div>
-        <div className="flex items-center gap-3 pt-2">
-          <span className={cn(
-            'inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full',
-            isExt ? 'text-amber-700 bg-amber-50 border border-amber-200' : getAvailabilityColor(product.availability)
-          )}>
-            <Circle className={cn('h-2 w-2 fill-current', isExt && 'text-amber-500')} />
-            {isExt ? 'Subject to Confirmation' : getAvailabilityLabel(product.availability)}
-          </span>
-        </div>
-        {isExt && (
-          <div className="mt-auto pt-3">
-            <Button size="sm" className="w-full bg-cyan-600 hover:bg-cyan-700 text-[#ffffff] text-xs gap-1.5" asChild>
-              <Link href={rfqHref}>
-                <HelpCircle className="h-3.5 w-3.5" />
-                Get Quote & Details
-              </Link>
-            </Button>
+            {isExt && source && (
+              <span className="inline-flex items-center gap-1">
+                <Globe className="h-3 w-3" />
+                {sourceLabels[source] || source}
+              </span>
+            )}
           </div>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+
+        {/* Footer Action Strip */}
+        <div className="px-4 sm:px-5 py-3 border-t border-border bg-surface-alt flex items-center justify-between gap-3 group-hover:bg-primary group-hover:text-white transition-colors">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
+            {isExt ? 'Request Quote & Details' : 'View Specification'}
+          </span>
+          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+        </div>
+      </div>
+    </article>
   );
 
   if (isExt) {
-    return <div>{cardContent}</div>;
+    return (
+      <Link href={rfqHref} className="block h-full">
+        {body}
+      </Link>
+    );
   }
 
   return (
-    <div>
-      <Link href={`/products/${product.slug}`} className="block group">
-        {cardContent}
-      </Link>
-    </div>
+    <Link href={`/products/${product.slug}`} className="block h-full">
+      {body}
+    </Link>
   );
 }

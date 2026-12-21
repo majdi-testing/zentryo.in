@@ -3,13 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { cn } from '@/lib/utils';
-import { getAvailabilityLabel } from '@/lib/utils';
 import type { Category, Brand, AvailabilityStatus } from '@/types';
 
 interface ProductFiltersProps {
@@ -39,7 +34,6 @@ export function ProductFilters({ categories, brands }: ProductFiltersProps) {
     [searchParams]
   );
   const selectedAvailability = searchParams.get('availability') ?? '';
-  const currentSort = searchParams.get('sort') ?? 'popular';
 
   const updateParams = useCallback(
     (updates: Record<string, string | null>) => {
@@ -80,9 +74,7 @@ export function ProductFilters({ categories, brands }: ProductFiltersProps) {
   };
 
   const toggleFilter = (key: string, current: string[], value: string) => {
-    const next = current.includes(value)
-      ? current.filter((v) => v !== value)
-      : [...current, value];
+    const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
     updateParams({ [key]: next.length > 0 ? next.join(',') : null });
   };
 
@@ -98,85 +90,90 @@ export function ProductFilters({ categories, brands }: ProductFiltersProps) {
     search !== '';
 
   return (
-    <aside className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4" />
-          Filters
+    <aside className="border border-border bg-surface">
+      <div className="px-4 py-3.5 bg-surface-alt border-b border-border flex items-center justify-between">
+        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary flex items-center gap-2">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-accent" />
+          Filter Index
         </h2>
         {hasActiveFilters && (
-          <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 text-xs">
-            <X className="h-3 w-3 mr-1" />
-            Clear
-          </Button>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-accent hover:underline"
+          >
+            <X className="h-3 w-3" /> Reset
+          </button>
         )}
       </div>
 
-      <Separator />
-
-      <div className="space-y-3">
+      {/* Search */}
+      <div className="p-4 border-b border-border">
+        <label className="field-label" htmlFor="filter-search">Keyword / SKU</label>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search products..."
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted" />
+          <input
+            id="filter-search"
+            placeholder="Filter catalogue..."
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
-            className="pl-9 h-9 text-sm"
+            className="field-control h-9 pl-9 text-xs"
           />
         </div>
       </div>
 
-      <Separator />
-
-      <div className="space-y-3">
-        <h3 className="text-sm font-medium">Category</h3>
+      {/* Categories */}
+      <div className="p-4 border-b border-border">
+        <h3 className="field-label mb-3">Category</h3>
         <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
           {categories.map((cat) => (
             <Label
               key={cat.id}
-              className="flex items-center gap-2 text-sm font-normal cursor-pointer py-0.5"
+              className="flex items-center gap-2.5 text-xs font-medium text-primary cursor-pointer py-0.5 hover:text-accent transition-colors"
             >
               <Checkbox
                 checked={selectedCategories.includes(cat.slug)}
                 onCheckedChange={() => toggleFilter('category', selectedCategories, cat.slug)}
               />
-              <span className="flex-1">{cat.name}</span>
-              <span className="text-xs text-muted-foreground">({cat.productCount})</span>
+              <span className="flex-1 truncate">{cat.name}</span>
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {cat.productCount}
+              </span>
             </Label>
           ))}
         </div>
       </div>
 
-      <Separator />
-
-      <div className="space-y-3">
-        <h3 className="text-sm font-medium">Brand</h3>
+      {/* Brands */}
+      <div className="p-4 border-b border-border">
+        <h3 className="field-label mb-3">Manufacturer</h3>
         <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
           {brands.map((brand) => (
             <Label
               key={brand.id}
-              className="flex items-center gap-2 text-sm font-normal cursor-pointer py-0.5"
+              className="flex items-center gap-2.5 text-xs font-medium text-primary cursor-pointer py-0.5 hover:text-accent transition-colors"
             >
               <Checkbox
                 checked={selectedBrands.includes(brand.slug)}
                 onCheckedChange={() => toggleFilter('brand', selectedBrands, brand.slug)}
               />
-              <span className="flex-1">{brand.name}</span>
-              <span className="text-xs text-muted-foreground">({brand.productCount})</span>
+              <span className="flex-1 truncate">{brand.name}</span>
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {brand.productCount}
+              </span>
             </Label>
           ))}
         </div>
       </div>
 
-      <Separator />
-
-      <div className="space-y-3">
-        <h3 className="text-sm font-medium">Availability</h3>
+      {/* Availability */}
+      <div className="p-4">
+        <h3 className="field-label mb-3">Availability</h3>
         <div className="space-y-2">
           {availabilityOptions.map((opt) => (
             <Label
               key={opt.value}
-              className="flex items-center gap-2 text-sm font-normal cursor-pointer py-0.5"
+              className="flex items-center gap-2.5 text-xs font-medium text-primary cursor-pointer py-0.5 hover:text-accent transition-colors"
             >
               <Checkbox
                 checked={selectedAvailability === opt.value}

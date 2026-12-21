@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Award, Download, Calendar, ExternalLink, ArrowRight } from 'lucide-react';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
-import { Card, CardContent } from '@/components/ui/card';
+import { Award, Download, Calendar } from 'lucide-react';
+import { PageHero } from '@/components/layout/page-hero';
 import { siteConfig } from '@/config/site';
 import { getCertificates } from '@/lib/repository';
 import { formatDate } from '@/lib/utils';
@@ -10,20 +8,11 @@ import { CTASection } from '@/components/layout/cta-section';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Quality Certifications - ISO 9001 & AS9100D',
+    title: 'Quality Certifications — ISO 9001 & AS9100D',
     description: `View quality certifications from ${siteConfig.name}: ISO 9001, ISO 14001, AS9100D, API Q1, CE, and ATEX.`,
     alternates: { canonical: `${siteConfig.url}/certificates` },
   };
 }
-
-const categoryColors: Record<string, string> = {
-  Quality: 'bg-blue-50 text-blue-700 border-blue-200',
-  Environmental: 'bg-green-50 text-green-700 border-green-200',
-  Aerospace: 'bg-purple-50 text-purple-700 border-purple-200',
-  'Oil & Gas': 'bg-amber-50 text-amber-700 border-amber-200',
-  Compliance: 'bg-cyan-50 text-cyan-700 border-cyan-200',
-  Safety: 'bg-rose-50 text-rose-700 border-rose-200',
-};
 
 export default async function CertificatesPage() {
   const certificates = await getCertificates();
@@ -32,7 +21,8 @@ export default async function CertificatesPage() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     itemListElement: certificates.map((c, i) => ({
-      '@type': 'ListItem', position: i + 1,
+      '@type': 'ListItem',
+      position: i + 1,
       item: { '@type': 'CreativeWork', name: c.name, description: c.description },
     })),
   };
@@ -41,58 +31,73 @@ export default async function CertificatesPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="relative overflow-hidden gradient-blue">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Certificates' }]} />
-          <div className="max-w-3xl animate-fade-in-up">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#ffffff] mb-4">Certifications & Compliance</h1>
-            <p className="text-xl text-[#bcccdc] leading-relaxed">
-              ZENTRYO maintains the highest quality standards with internationally recognized certifications across all our operations and products.
-            </p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-950/80 to-transparent" />
-      </section>
+      <PageHero
+        eyebrow="Compliance & Standards"
+        title="Certifications & quality records"
+        description="Reference documentation and internationally recognized quality standards maintained across our sourcing and fulfillment operations."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Certificates' }]}
+        meta={
+          <>
+            <span className="hero-chip hero-chip-strong hero-chip-mono">
+              {certificates.length} certificates
+            </span>
+            <span className="hero-chip">Audit-ready files</span>
+          </>
+        }
+      />
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <section className="section-shell">
+        <div className="container-shell">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-border border border-border">
             {certificates.map((cert, index) => (
-              <Card key={cert.id} className="border border-steel-100 hover:border-cyan-300 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1 animate-fade-in-up" style={{ animationDelay: `${index * 0.05}s` }}>
-                <CardContent className="p-6">
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-navy-50 to-navy-100 flex items-center justify-center text-navy-700 shrink-0">
-                      <Award className="h-7 w-7" />
+              <article key={cert.id} className="bg-surface flex flex-col justify-between">
+                <div>
+                  <div className="px-6 py-3.5 border-b border-border bg-surface-alt flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      CERT-{String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className="chip chip-accent">{cert.category}</span>
+                  </div>
+                  <div className="p-6">
+                    <div className="w-10 h-10 border border-border bg-background flex items-center justify-center text-accent mb-4">
+                      <Award className="h-5 w-5" />
                     </div>
-                    <div className="min-w-0">
-                      <h2 className="text-base font-bold text-navy-900 mb-1">{cert.name}</h2>
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${categoryColors[cert.category] || 'bg-gray-50 text-gray-700 border-gray-200'}`}>
-                        {cert.category}
-                      </span>
+                    <h2 className="text-lg font-bold text-primary leading-snug">{cert.name}</h2>
+                    <p className="mt-2 text-xs text-muted-foreground leading-6">{cert.description}</p>
+
+                    <div className="mt-5 pt-4 border-t border-border space-y-1.5 font-mono text-[11px] text-muted-foreground">
+                      <p className="flex items-center gap-2">
+                        <Award className="h-3.5 w-3.5 text-accent" /> {cert.issuer}
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <Calendar className="h-3.5 w-3.5" /> Issued: {formatDate(cert.issueDate)}
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <Calendar className="h-3.5 w-3.5" /> Valid till: {formatDate(cert.expiryDate)}
+                      </p>
                     </div>
                   </div>
-                  <p className="text-sm text-steel-600 mb-4">{cert.description}</p>
-                  <div className="text-xs text-[#829ab1] space-y-1 mb-4">
-                    <p className="flex items-center gap-1"><Award className="h-3.5 w-3.5" /> Issued by: {cert.issuer}</p>
-                    <p className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> Issued: {formatDate(cert.issueDate)}</p>
-                    <p className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> Expires: {formatDate(cert.expiryDate)}</p>
-                  </div>
-                  <a href={cert.file} download className="inline-flex items-center gap-2 text-sm font-medium text-cyan-600 hover:text-cyan-700 transition-colors">
-                    <Download className="h-4 w-4" /> Download Certificate
-                  </a>
-                </CardContent>
-              </Card>
+                </div>
+                <a
+                  href={cert.file}
+                  download
+                  className="px-6 py-3.5 border-t border-border bg-background hover:bg-primary hover:text-white flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary transition-colors"
+                >
+                  <span>Download Certificate</span>
+                  <Download className="h-3.5 w-3.5" />
+                </a>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
       <CTASection
-        heading="Need Compliance Documentation for Your Order?"
-        description="Every product from ZENTRYO comes with the appropriate certification and compliance documentation."
+        heading="Need compliance documentation for an order?"
+        description="Mention required mill test certificates, COO, or inspection reports when submitting your RFQ."
         buttons={[
-          { label: 'Request Documentation', href: '/contact', variant: 'primary', icon: <ArrowRight className="h-4 w-4" /> },
+          { label: 'Request Documentation', href: '/contact', variant: 'primary' },
+          { label: 'Submit RFQ', href: '/rfq', variant: 'secondary' },
         ]}
       />
     </>

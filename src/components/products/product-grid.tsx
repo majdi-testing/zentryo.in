@@ -1,6 +1,5 @@
 'use client';
 
-
 import { PackageSearch } from 'lucide-react';
 import { ProductCard } from '@/components/products/product-card';
 import { cn } from '@/lib/utils';
@@ -16,12 +15,10 @@ export function ProductGrid({ products, viewMode, hideEmptyState }: ProductGridP
   if (products.length === 0) {
     if (hideEmptyState) return null;
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-center">
-        <PackageSearch className="h-16 w-16 text-muted-foreground/40 mb-4" />
-        <h3 className="text-xl font-semibold text-muted-foreground mb-2">No products found</h3>
-        <p className="text-sm text-muted-foreground/60 max-w-md">
-          Try adjusting your search terms or filters to find what you&apos;re looking for.
-        </p>
+      <div className="empty-state">
+        <PackageSearch className="h-10 w-10 text-muted mx-auto" />
+        <h3>No products found</h3>
+        <p>Try adjusting your search keywords or clearing active filters.</p>
       </div>
     );
   }
@@ -31,7 +28,7 @@ export function ProductGrid({ products, viewMode, hideEmptyState }: ProductGridP
       className={cn(
         viewMode === 'grid'
           ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'
-          : 'flex flex-col gap-4'
+          : 'flex flex-col gap-3'
       )}
     >
       {products.map((product) => (

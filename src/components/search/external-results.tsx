@@ -31,7 +31,7 @@ export function ExternalResults({ query }: ExternalResultsProps) {
       const data = await res.json();
       if (fetchId !== fetchIdRef.current) return;
       if (data.data?.length) {
-        setProducts(prev => pageNum === 1 ? data.data : [...prev, ...data.data]);
+        setProducts((prev) => (pageNum === 1 ? data.data : [...prev, ...data.data]));
         setHasMore(pageNum < data.totalPages);
       } else {
         setHasMore(false);
@@ -94,53 +94,57 @@ export function ExternalResults({ query }: ExternalResultsProps) {
   if (!query.trim()) return null;
   if (initialLoading) {
     return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-cyan-500" />
-        <span className="ml-3 text-sm text-muted-foreground">Searching external sources...</span>
+      <div className="border border-border bg-surface p-10 flex items-center justify-center gap-3">
+        <Loader2 className="h-5 w-5 animate-spin text-accent" />
+        <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+          Checking sourcing network...
+        </span>
       </div>
     );
   }
   if (products.length === 0) {
     if (!searchDone) return null;
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-center">
-        <PackageSearch className="h-16 w-16 text-muted-foreground/40 mb-4" />
-        <h3 className="text-xl font-semibold text-muted-foreground mb-2">No products found</h3>
-        <p className="text-sm text-muted-foreground/60 max-w-md">
-          We couldn&apos;t find any products matching &ldquo;{query}&rdquo;. Try adjusting your search terms or browse our categories.
-        </p>
+      <div className="empty-state">
+        <PackageSearch className="h-10 w-10 text-muted mx-auto" />
+        <h3>No matching sourced items</h3>
+        <p>We couldn&apos;t find matches for “{query}”. Try another keyword or submit an RFQ.</p>
       </div>
     );
   }
 
   return (
-    <div className="mt-16">
-      <div className="flex items-center gap-2 mb-6">
-        <Globe className="h-5 w-5 text-cyan-600" />
-        <h2 className="text-xl font-bold text-navy-900">Sourced Products</h2>
-        <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-          Network-wide
-        </span>
+    <div className="mt-10 pt-8 border-t border-border">
+      <div className="flex items-center justify-between gap-4 mb-5">
+        <div className="flex items-center gap-2.5">
+          <Globe className="h-4 w-4 text-accent" />
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+            Network Sourced Results
+          </h2>
+        </div>
+        <span className="chip chip-mono">RFQ Available</span>
       </div>
-      <div className="grid sm:grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid sm:grid-cols-1 lg:grid-cols-2 gap-4">
         {products.map((product, index) => (
           <ProductCard key={`${product.id}-${index}`} product={product} isExternal />
         ))}
       </div>
-      <div ref={loaderRef} className="flex justify-center items-center py-8 gap-2">
+      <div ref={loaderRef} className="flex justify-center items-center py-6 gap-2">
         {loading && (
           <>
-            <Loader2 className="h-5 w-5 animate-spin text-cyan-500" />
-            <span className="text-sm text-muted-foreground">Loading more...</span>
+            <Loader2 className="h-4 w-4 animate-spin text-accent" />
+            <span className="font-mono text-xs text-muted-foreground">Loading more...</span>
           </>
         )}
         {!hasMore && products.length > 0 && (
-          <span className="text-xs text-muted-foreground">Showing all sourced results</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+            End of sourced results
+          </span>
         )}
         {error && (
-          <div className="flex items-center gap-2 text-amber-600 text-sm">
+          <div className="flex items-center gap-2 text-accent text-xs font-medium">
             <AlertTriangle className="h-4 w-4" />
-            <span>Could not load more results</span>
+            <span>Could not load additional results</span>
           </div>
         )}
       </div>

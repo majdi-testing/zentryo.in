@@ -2,14 +2,14 @@ import type { ExternalProduct } from '@/types';
 import { inferCategory } from '../normalizer';
 
 const FALLBACK_IMAGES = [
-  'https://images.pexels.com/photos/6654764/pexels-photo-6654764.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/4494653/pexels-photo-4494653.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/18471565/pexels-photo-18471565.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/18471536/pexels-photo-18471536.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/20640842/pexels-photo-20640842.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/36237165/pexels-photo-36237165.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/12527113/pexels-photo-12527113.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/35568191/pexels-photo-35568191.jpeg?auto=compress&cs=tinysrgb&w=600',
+  '/images/catalog/turbine-parts.jpg',
+  '/images/catalog/compressors-pumps.jpg',
+  '/images/catalog/valves-actuators.jpg',
+  '/images/catalog/instrumentation.jpg',
+  '/images/catalog/seals-filters.jpg',
+  '/images/catalog/piping-fittings.jpg',
+  '/images/catalog/industrial-gears.jpg',
+  '/images/catalog/electrical-switchgear.jpg',
 ];
 
 const BRANDS = [

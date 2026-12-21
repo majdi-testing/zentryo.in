@@ -1,21 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Calendar, Clock, User, ArrowLeft, ExternalLink, Share2, Link2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
+import { Calendar, Clock, User, ArrowLeft, ExternalLink } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { getBlogPostBySlug, getBlogPosts } from '@/lib/repository';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { PageHero } from '@/components/layout/page-hero';
 import { formatDate } from '@/lib/utils';
 
 export async function generateStaticParams() {
   const posts = await getBlogPosts();
-  return posts.map(p => ({ slug: p.slug }));
+  return posts.map((p) => ({ slug: p.slug }));
 }
 
-interface BlogPostPageProps { params: Promise<{ slug: string }> }
+interface BlogPostPageProps {
+  params: Promise<{ slug: string }>;
+}
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -50,7 +49,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const [post, allPosts] = await Promise.all([getBlogPostBySlug(slug), getBlogPosts()]);
   if (!post) notFound();
 
-  const related = allPosts.filter((p) => p.slug !== slug && (p.category === post.category || p.tags.some((t) => post.tags.includes(t)))).slice(0, 3);
+  const related = allPosts
+    .filter((p) => p.slug !== slug && (p.category === post.category || p.tags.some((t) => post.tags.includes(t))))
+    .slice(0, 3);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -70,123 +71,143 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <article>
-        <section className="relative overflow-hidden gradient-blue">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-          <div className="container mx-auto px-4 py-16 md:py-24 relative z-10">
-            <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }, { label: post.title }]} />
-            <div className="max-w-3xl animate-fade-in-up">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#ffffff]/20 text-[#ffffff]">
-                  {post.category}
-                </span>
-                <span className="flex items-center gap-1 text-sm text-[#9fb3c8]"><Calendar className="h-3.5 w-3.5" /> {formatDate(post.publishedAt)}</span>
-                <span className="flex items-center gap-1 text-sm text-[#9fb3c8]"><Clock className="h-3.5 w-3.5" /> {post.readTime} min read</span>
-              </div>
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#ffffff] mb-4">{post.title}</h1>
-              <p className="text-xl text-[#bcccdc]">{post.excerpt}</p>
-              <div className="flex items-center gap-3 mt-6 text-sm text-[#9fb3c8]">
-                <User className="h-4 w-4" /> Written by <span className="font-medium text-[#ffffff]">{post.author}</span>
-              </div>
-            </div>
-          </div>
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-950/80 to-transparent" />
-        </section>
+        <PageHero
+          eyebrow={post.category}
+          title={post.title}
+          description={post.excerpt}
+          crumbs={[
+            { label: 'Home', href: '/' },
+            { label: 'Blog', href: '/blog' },
+            { label: post.title },
+          ]}
+          meta={
+            <>
+              <span className="hero-chip hero-chip-strong">
+                <User className="h-3.5 w-3.5" /> {post.author}
+              </span>
+              <span className="hero-chip hero-chip-mono">
+                <Calendar className="h-3.5 w-3.5" /> {formatDate(post.publishedAt)}
+              </span>
+              <span className="hero-chip hero-chip-mono">
+                <Clock className="h-3.5 w-3.5" /> {post.readTime} min
+              </span>
+            </>
+          }
+        />
 
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2">
-              <div className="prose prose-lg max-w-none animate-fade-in-up">
-                <div className="w-full h-64 md:h-80 rounded-xl gradient-blue mb-8 flex items-center justify-center relative overflow-hidden">
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-                  <span className="text-8xl font-bold text-[#ffffff]/10">{post.title.charAt(0)}</span>
+        <section className="section-shell">
+          <div className="container-shell grid lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8">
+              <div className="border border-border bg-surface p-6 sm:p-10">
+                <div className="mb-8 bg-surface-dark p-8 flex items-end justify-between border border-border-dark">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
+                    Zentryo Engineering Note
+                  </span>
+                  <span className="font-mono text-6xl font-bold text-white/15 leading-none">
+                    {post.title.charAt(0)}
+                  </span>
                 </div>
 
-                <div className="text-steel-700 leading-relaxed space-y-4">
-                  <p className="text-lg">{post.content}</p>
-                  <p className="text-lg">At ZENTRYO, we understand the critical importance of staying ahead in today&apos;s rapidly evolving industrial landscape. Our team of engineers and industry specialists continuously monitors emerging technologies, regulatory changes, and best practices to bring you the most relevant and actionable insights.</p>
-                  <p className="text-lg">Whether you are involved in power generation, oil and gas, manufacturing, or any other industrial sector, the information shared in our blog is designed to help you make informed decisions about your component selection, maintenance strategies, and operational improvements.</p>
-
-                  <h2 className="text-2xl font-bold text-navy-900 mt-8">Key Takeaways</h2>
-                  <ul className="space-y-2 list-disc pl-6">
-                    <li>Understanding the latest trends helps optimize your procurement strategy</li>
-                    <li>Proper component selection directly impacts operational reliability</li>
-                    <li>Regular maintenance extends equipment life and reduces total cost of ownership</li>
-                    <li>Partnering with experienced suppliers ensures access to genuine, certified components</li>
+                <div className="prose-industrial text-[15px]">
+                  <p>{post.content}</p>
+                  <p>
+                    At ZENTRYO, our team tracks component standards, OEM revisions, and maintenance practices across power, oil &amp; gas, marine, and manufacturing operations to share practical guidance for engineers and buyers.
+                  </p>
+                  <h2>Key Takeaways</h2>
+                  <ul>
+                    <li>Cross-checking exact part specifications avoids costly installation downtime</li>
+                    <li>Proper selection directly improves equipment lifespan and total cost of ownership</li>
+                    <li>Planned maintenance spares keep outage turnarounds predictable</li>
+                    <li>Traceable sourcing ensures confidence during QA and commissioning</li>
                   </ul>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mt-8">
+                <div className="mt-8 pt-6 border-t border-border flex flex-wrap gap-1.5">
                   {post.tags.map((tag) => (
-                    <span key={tag} className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-navy-50 text-navy-700">
-                      {tag}
-                    </span>
+                    <span key={tag} className="chip">{tag}</span>
                   ))}
                 </div>
               </div>
 
-              <Separator className="my-8" />
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full gradient-blue flex items-center justify-center">
-                    <span className="text-lg font-bold text-cyan-400">{post.author.split(' ').map(n => n[0]).join('')}</span>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-navy-900">{post.author}</p>
-                    <p className="text-sm text-steel-500">ZENTRYO Engineering Team</p>
-                  </div>
-                </div>
+              <div className="mt-5 border border-border bg-surface px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary hover:text-accent"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back to Blog
+                </Link>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-steel-500 mr-2">Share:</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground mr-1">
+                    Share:
+                  </span>
                   {[
-                    { icon: <ExternalLink className="h-4 w-4" />, label: 'LinkedIn', href: `https://linkedin.com/sharing/share-offsite/?url=${shareUrl}` },
-                    { icon: <ExternalLink className="h-4 w-4" />, label: 'X (Twitter)', href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${post.title}` },
-                    { icon: <ExternalLink className="h-4 w-4" />, label: 'Facebook', href: `https://facebook.com/sharer/sharer.php?u=${shareUrl}` },
+                    { label: 'LinkedIn', href: `https://linkedin.com/sharing/share-offsite/?url=${shareUrl}` },
+                    { label: 'X', href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${encodeURIComponent(post.title)}` },
+                    { label: 'Facebook', href: `https://facebook.com/sharer/sharer.php?u=${shareUrl}` },
                   ].map((s) => (
-                    <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                      className="w-9 h-9 rounded-full bg-navy-50 flex items-center justify-center text-navy-600 hover:bg-navy-100 transition-colors">
-                      {s.icon}
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="chip hover:border-primary hover:text-primary transition-colors"
+                    >
+                      {s.label} <ExternalLink className="h-3 w-3" />
                     </a>
                   ))}
                 </div>
               </div>
-
-              <div className="mt-8">
-                <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-cyan-600 hover:text-cyan-700 font-medium">
-                  <ArrowLeft className="h-4 w-4" /> Back to Blog
-                </Link>
-              </div>
             </div>
 
-            <aside className="space-y-8 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-              <Card>
-                <CardContent className="p-5">
-                  <h3 className="font-bold text-navy-900 mb-3">About the Author</h3>
+            <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-32">
+              <div className="data-panel">
+                <div className="data-panel-head">
+                  <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">
+                    Author
+                  </h3>
+                </div>
+                <div className="data-panel-body">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-full gradient-blue flex items-center justify-center">
-                      <span className="text-lg font-bold text-cyan-400">{post.author.split(' ').map(n => n[0]).join('')}</span>
+                    <div className="w-11 h-11 bg-surface-dark text-accent flex items-center justify-center font-mono text-sm font-bold shrink-0">
+                      {post.author.split(' ').map((n) => n[0]).join('')}
                     </div>
                     <div>
-                      <p className="font-semibold text-navy-900">{post.author}</p>
-                      <p className="text-xs text-steel-500">ZENTRYO Engineering Team</p>
+                      <p className="text-sm font-bold text-primary">{post.author}</p>
+                      <p className="font-mono text-[10px] uppercase text-muted-foreground">
+                        Zentryo Editorial
+                      </p>
                     </div>
                   </div>
-                  <p className="text-sm text-steel-600">Industry expert with deep technical knowledge in industrial components, automation systems, and engineering solutions.</p>
-                </CardContent>
-              </Card>
+                  <p className="text-xs text-muted-foreground leading-6">
+                    Technical insights covering industrial components, automation, and procurement execution.
+                  </p>
+                </div>
+              </div>
 
               {related.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-bold text-navy-900 mb-4">Related Articles</h3>
-                  <div className="space-y-3">
-                    {related.map((rel) => (
-                      <Link key={rel.slug} href={`/blog/${rel.slug}`} className="flex gap-3 group">
-                        <div className="w-14 h-14 rounded-lg gradient-blue flex items-center justify-center shrink-0">
-                          <span className="text-lg font-bold text-[#ffffff]/40">{rel.title.charAt(0)}</span>
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-navy-900 group-hover:text-cyan-600 transition-colors line-clamp-2">{rel.title}</p>
-                          <p className="text-xs text-[#829ab1] mt-1">{formatDate(rel.publishedAt)}</p>
+                <div className="data-panel">
+                  <div className="data-panel-head">
+                    <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">
+                      Related Articles
+                    </h3>
+                  </div>
+                  <div className="divide-y divide-border">
+                    {related.map((rel, i) => (
+                      <Link
+                        key={rel.slug}
+                        href={`/blog/${rel.slug}`}
+                        className="group flex gap-3 px-5 py-4 hover:bg-surface-alt transition-colors"
+                      >
+                        <span className="font-mono text-[11px] font-semibold text-accent">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <div>
+                          <p className="text-xs font-bold text-primary group-hover:text-accent leading-5">
+                            {rel.title}
+                          </p>
+                          <p className="font-mono text-[10px] text-muted-foreground mt-1">
+                            {formatDate(rel.publishedAt)}
+                          </p>
                         </div>
                       </Link>
                     ))}
@@ -195,7 +216,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               )}
             </aside>
           </div>
-        </div>
+        </section>
       </article>
     </>
   );

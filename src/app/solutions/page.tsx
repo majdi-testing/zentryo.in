@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Cpu, Zap, Gauge, Droplets, CheckCircle } from 'lucide-react';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { ArrowUpRight, Cpu, Zap, Gauge, Droplets, CheckCircle2 } from 'lucide-react';
+import { PageHero } from '@/components/layout/page-hero';
 import { siteConfig } from '@/config/site';
 import { getIndustries } from '@/lib/data-service';
 import { getSolutions } from '@/lib/repository';
@@ -11,17 +9,17 @@ import { CTASection } from '@/components/layout/cta-section';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Industrial Solutions - Automation & Power',
+    title: 'Industrial Solutions — Automation & Power',
     description: `Comprehensive industrial solutions from ${siteConfig.name}: automation systems, power generation, process control, and fluid power systems for diverse industries.`,
     alternates: { canonical: `${siteConfig.url}/solutions` },
   };
 }
 
 const solutionIcons: Record<string, React.ReactNode> = {
-  'automation-systems': <Cpu className="h-8 w-8" />,
-  'power-generation': <Zap className="h-8 w-8" />,
-  'process-control': <Gauge className="h-8 w-8" />,
-  'fluid-power': <Droplets className="h-8 w-8" />,
+  'automation-systems': <Cpu className="h-5 w-5" />,
+  'power-generation': <Zap className="h-5 w-5" />,
+  'process-control': <Gauge className="h-5 w-5" />,
+  'fluid-power': <Droplets className="h-5 w-5" />,
 };
 
 export default async function SolutionsPage() {
@@ -31,7 +29,8 @@ export default async function SolutionsPage() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     itemListElement: solutions.map((s, i) => ({
-      '@type': 'ListItem', position: i + 1,
+      '@type': 'ListItem',
+      position: i + 1,
       item: { '@type': 'Service', name: s.name, description: s.description },
     })),
   };
@@ -40,78 +39,96 @@ export default async function SolutionsPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="relative overflow-hidden gradient-blue">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Solutions' }]} />
-          <div className="max-w-3xl animate-fade-in-up">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#ffffff] mb-4">Industrial Solutions</h1>
-            <p className="text-xl text-[#bcccdc] leading-relaxed">
-              Integrated engineering solutions that combine world-class components, advanced automation, and deep industry expertise to solve your toughest operational challenges.
-            </p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-900/80 to-transparent" />
-      </section>
+      <PageHero
+        eyebrow="Engineering Solutions"
+        title="Industrial solutions"
+        description="Integrated engineering supply combining automation hardware, power generation spares, process instrumentation, and fluid power components."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Solutions' }]}
+        meta={
+          <>
+            <span className="hero-chip hero-chip-strong hero-chip-mono">
+              {solutions.length} solution tracks
+            </span>
+            <span className="hero-chip">BOM &amp; Retrofit Ready</span>
+          </>
+        }
+      />
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-8">
+      <section className="section-shell">
+        <div className="container-shell">
+          <div className="grid md:grid-cols-2 gap-px bg-border border border-border">
             {solutions.map((solution, index) => {
-              const solutionIndustries = industries.filter((ind) => solution.industries.includes(ind.slug));
+              const solutionIndustries = industries.filter((ind) =>
+                solution.industries.includes(ind.slug)
+              );
               return (
-                <Card key={solution.id} className="border-0 shadow-lg bg-white hover:shadow-xl transition-all hover:-translate-y-1 animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
-                  <CardContent className="p-8">
-                    <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-navy-950 to-navy-800 flex items-center justify-center mb-6">
-                      <div className="text-cyan-400">{solutionIcons[solution.id] || <Cpu className="h-8 w-8" />}</div>
-                    </div>
-                    <h2 className="text-2xl font-bold text-navy-900 mb-3">{solution.name}</h2>
-                    <p className="text-steel-600 mb-6">{solution.description}</p>
-
-                    <div className="mb-6">
-                      <h3 className="text-sm font-semibold text-navy-800 uppercase tracking-wider mb-3">Industries Served</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {solutionIndustries.map((ind) => (
-                          <Link key={ind.slug} href={`/industries/${ind.slug}`}
-                            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-navy-50 text-navy-700 hover:bg-navy-100 transition-colors">
-                            {ind.name}
-                          </Link>
-                        ))}
-                      </div>
+                <article key={solution.id} className="bg-surface flex flex-col justify-between">
+                  <div>
+                    <div className="px-6 py-3.5 border-b border-border bg-surface-alt flex items-center justify-between">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        SOL-{String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-accent">{solutionIcons[solution.id] || <Cpu className="h-5 w-5" />}</span>
                     </div>
 
-                    <div className="grid sm:grid-cols-2 gap-6 mb-6">
-                      <div>
-                        <h3 className="text-sm font-semibold text-navy-800 uppercase tracking-wider mb-3">Features</h3>
-                        <ul className="space-y-2">
-                          {solution.features.map((f) => (
-                            <li key={f} className="flex items-center gap-2 text-sm text-steel-600">
-                              <CheckCircle className="h-4 w-4 text-cyan-500 shrink-0" />
-                              {f}
-                            </li>
+                    <div className="p-7">
+                      <h2 className="text-2xl font-bold tracking-[-0.02em] text-primary">
+                        {solution.name}
+                      </h2>
+                      <p className="mt-3 text-sm text-muted-foreground leading-7">
+                        {solution.description}
+                      </p>
+
+                      <div className="mt-6">
+                        <p className="field-label mb-2.5">Industries Served</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {solutionIndustries.map((ind) => (
+                            <Link
+                              key={ind.slug}
+                              href={`/industries/${ind.slug}`}
+                              className="chip hover:border-primary hover:text-primary transition-colors"
+                            >
+                              {ind.name}
+                            </Link>
                           ))}
-                        </ul>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-sm font-semibold text-navy-800 uppercase tracking-wider mb-3">Benefits</h3>
-                        <ul className="space-y-2">
-                          {solution.benefits.map((b) => (
-                            <li key={b} className="flex items-center gap-2 text-sm text-steel-600">
-                              <ArrowRight className="h-4 w-4 text-cyan-500 shrink-0" />
-                              {b}
-                            </li>
-                          ))}
-                        </ul>
+
+                      <div className="mt-6 pt-6 border-t border-border grid sm:grid-cols-2 gap-6">
+                        <div>
+                          <p className="field-label mb-2.5">Features</p>
+                          <ul className="space-y-2">
+                            {solution.features.map((f) => (
+                              <li key={f} className="flex items-start gap-2 text-xs text-muted-foreground">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-accent shrink-0 mt-0.5" />
+                                <span>{f}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <p className="field-label mb-2.5">Benefits</p>
+                          <ul className="space-y-2">
+                            {solution.benefits.map((b) => (
+                              <li key={b} className="flex items-start gap-2 text-xs text-muted-foreground">
+                                <span className="mt-1.5 h-1.5 w-1.5 bg-primary shrink-0" />
+                                <span>{b}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
+                  </div>
 
-                    <Link href={`/industries?solution=${solution.slug}`}>
-                      <Button variant="outline" className="border-navy-200 text-navy-700 hover:bg-navy-50 gap-2">
-                        Learn More <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
+                  <Link
+                    href={`/solutions/${solution.slug}`}
+                    className="px-7 py-4 border-t border-border bg-background hover:bg-primary hover:text-white flex items-center justify-between transition-colors font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary"
+                  >
+                    <span>Explore {solution.name}</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </article>
               );
             })}
           </div>
@@ -119,10 +136,10 @@ export default async function SolutionsPage() {
       </section>
 
       <CTASection
-        heading="Looking for a Custom Solution?"
-        description="Our engineering team will design a tailored solution for your specific operational requirements and industry challenges."
+        heading="Looking for a custom solution scope?"
+        description="Share your operating parameters and our team will assemble the right component package and sourcing plan."
         buttons={[
-          { label: 'Talk to an Engineer', href: '/contact', variant: 'primary', icon: <ArrowRight className="h-4 w-4" /> },
+          { label: 'Talk to Our Team', href: '/contact', variant: 'primary' },
           { label: 'Explore Services', href: '/services', variant: 'secondary' },
         ]}
       />

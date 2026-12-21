@@ -3,9 +3,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
 import { ProductGrid } from '@/components/products/product-grid';
 import { ProductFilters } from '@/components/products/product-filters';
 import { ProductPagination } from '@/components/products/product-pagination';
@@ -24,7 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
 import type { Category, Brand, PaginatedResponse, Product } from '@/types';
 
 interface ProductListingContentProps {
@@ -35,14 +31,18 @@ interface ProductListingContentProps {
 
 const sortOptions = [
   { value: 'popular', label: 'Most Popular' },
-  { value: 'alphabetical', label: 'Alphabetical (A-Z)' },
+  { value: 'alphabetical', label: 'Alphabetical (A–Z)' },
   { value: 'newest', label: 'Newest First' },
 ];
 
-export function ProductListingContent({ initialProducts, categories, brands }: ProductListingContentProps) {
+export function ProductListingContent({
+  initialProducts,
+  categories,
+  brands,
+}: ProductListingContentProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const currentPage = parseInt(searchParams.get('page') ?? '1', 10);
@@ -51,10 +51,6 @@ export function ProductListingContent({ initialProducts, categories, brands }: P
   const brandFilter = searchParams.get('brand') || '';
   const availabilityFilter = searchParams.get('availability') || '';
   const currentSort = searchParams.get('sort') || 'popular';
-
-  const toggleMobileFilters = useCallback(() => {
-    setMobileFiltersOpen((prev) => !prev);
-  }, []);
 
   const externalQuery = searchQuery || categoryFilter.replace(/-/g, ' ');
 
@@ -75,8 +71,6 @@ export function ProductListingContent({ initialProducts, categories, brands }: P
     [router, searchParams]
   );
 
-  const hasActiveFilters = searchQuery || categoryFilter || brandFilter || availabilityFilter;
-
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (searchQuery) count++;
@@ -90,7 +84,6 @@ export function ProductListingContent({ initialProducts, categories, brands }: P
     (slug: string) => categories.find((c) => c.slug === slug)?.name || slug,
     [categories]
   );
-
   const getBrandName = useCallback(
     (slug: string) => brands.find((b) => b.slug === slug)?.name || slug,
     [brands]
@@ -99,10 +92,7 @@ export function ProductListingContent({ initialProducts, categories, brands }: P
   const filterPills = useMemo(() => {
     const pills: { label: string; onRemove: () => void }[] = [];
     if (searchQuery) {
-      pills.push({
-        label: `Search: "${searchQuery}"`,
-        onRemove: () => updateParams({ search: null }),
-      });
+      pills.push({ label: `Search: "${searchQuery}"`, onRemove: () => updateParams({ search: null }) });
     }
     if (categoryFilter) {
       categoryFilter.split(',').forEach((slug) => {
@@ -136,151 +126,120 @@ export function ProductListingContent({ initialProducts, categories, brands }: P
   }, [searchQuery, categoryFilter, brandFilter, availabilityFilter, getCategoryName, getBrandName, updateParams]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-      {/* Mobile filter sheet */}
-      <div className="lg:hidden flex items-center justify-between mb-2">
-        <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-          <SheetTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-2">
-              <SlidersHorizontal className="h-4 w-4" />
-              Filters
-              {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-navy-950 text-[#ffffff] text-[10px] font-medium">
-                  {activeFilterCount}
-                </span>
-              )}
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-full max-w-sm overflow-y-auto">
-            <SheetHeader>
-              <SheetTitle>Filters</SheetTitle>
-            </SheetHeader>
-            <div className="mt-6">
-              <ProductFilters categories={categories} brands={brands} />
-            </div>
-          </SheetContent>
-        </Sheet>
-        <div className="flex items-center gap-1">
-          <Button
-            variant={viewMode === 'grid' ? 'default' : 'outline'}
-            size="icon"
-            onClick={() => setViewMode('grid')}
-            className="h-8 w-8"
-            aria-label="Grid view"
-          >
-            <LayoutGrid className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={viewMode === 'list' ? 'default' : 'outline'}
-            size="icon"
-            onClick={() => setViewMode('list')}
-            className="h-8 w-8"
-            aria-label="List view"
-          >
-            <List className="h-4 w-4" />
-          </Button>
-        </div>
+    <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-6 items-start">
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:block lg:sticky lg:top-32 max-h-[calc(100vh-9rem)] overflow-y-auto">
+        <ProductFilters categories={categories} brands={brands} />
       </div>
 
-      {/* Desktop Filters sidebar */}
-      <aside className="hidden lg:block">
-        <div className="sticky top-24 h-fit max-h-[calc(100vh-8rem)] overflow-y-auto">
-          <ProductFilters categories={categories} brands={brands} />
-        </div>
-      </aside>
-
-      {/* Main content */}
-      <div className="lg:col-span-3 space-y-6">
-        {/* Toolbar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <p className="text-sm text-muted-foreground whitespace-nowrap">
-              {initialProducts.total} product{initialProducts.total !== 1 ? 's' : ''}
-              {searchQuery && (
-                <span className="text-muted-foreground/60">
-                  {' '}for &ldquo;{searchQuery}&rdquo;
-                </span>
-              )}
-            </p>
-            {activeFilterCount > 0 && (
-              <Badge variant="secondary" className="text-xs font-normal">
-                {activeFilterCount} active filter{activeFilterCount !== 1 ? 's' : ''}
-              </Badge>
-            )}
-          </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex-1 sm:flex-initial">
-              <Select
-                value={currentSort}
-                onValueChange={(value) => updateParams({ sort: value === 'popular' ? null : value })}
-              >
-                <SelectTrigger className="h-8 text-xs w-full sm:w-[160px]">
-                  <span className="text-muted-foreground mr-1">Sort:</span>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {sortOptions.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value} className="text-xs">
-                      {opt.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+      {/* Main Column */}
+      <div className="space-y-5 min-w-0">
+        {/* Boxed Toolbar */}
+        <div className="border border-border bg-surface p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            {/* Mobile Filter Button */}
+            <div className="lg:hidden">
+              <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+                <SheetTrigger asChild>
+                  <button type="button" className="btn-outline h-9 px-3 text-xs">
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                    Filters
+                    {activeFilterCount > 0 && (
+                      <span className="bg-accent text-white font-mono text-[10px] px-1.5 py-0.5 leading-none">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-full max-w-sm overflow-y-auto bg-background">
+                  <SheetHeader className="mb-4">
+                    <SheetTitle className="font-mono text-xs uppercase tracking-[0.12em]">
+                      Filters
+                    </SheetTitle>
+                  </SheetHeader>
+                  <ProductFilters categories={categories} brands={brands} />
+                </SheetContent>
+              </Sheet>
             </div>
-            <div className="hidden lg:flex items-center gap-1">
-              <Button
-                variant={viewMode === 'grid' ? 'default' : 'outline'}
-                size="icon"
+
+            <p className="font-mono text-xs text-muted-foreground tabular-nums">
+              <span className="font-semibold text-primary">{initialProducts.total}</span> product
+              {initialProducts.total !== 1 ? 's' : ''}
+              {searchQuery && <span> for “{searchQuery}”</span>}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 ml-auto">
+            <Select
+              value={currentSort}
+              onValueChange={(value) => updateParams({ sort: value === 'popular' ? null : value })}
+            >
+              <SelectTrigger className="h-9 text-xs w-[165px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value} className="text-xs">
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <div className="flex items-center gap-px bg-border border border-border">
+              <button
+                type="button"
                 onClick={() => setViewMode('grid')}
-                className="h-8 w-8"
+                className={`h-9 w-9 flex items-center justify-center transition-colors ${
+                  viewMode === 'grid'
+                    ? 'bg-primary text-white'
+                    : 'bg-surface text-primary hover:bg-surface-alt'
+                }`}
                 aria-label="Grid view"
               >
                 <LayoutGrid className="h-4 w-4" />
-              </Button>
-              <Button
-                variant={viewMode === 'list' ? 'default' : 'outline'}
-                size="icon"
+              </button>
+              <button
+                type="button"
                 onClick={() => setViewMode('list')}
-                className="h-8 w-8"
+                className={`h-9 w-9 flex items-center justify-center transition-colors ${
+                  viewMode === 'list'
+                    ? 'bg-primary text-white'
+                    : 'bg-surface text-primary hover:bg-surface-alt'
+                }`}
                 aria-label="List view"
               >
                 <List className="h-4 w-4" />
-              </Button>
+              </button>
             </div>
           </div>
         </div>
 
         {/* Active filter pills */}
         {filterPills.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             {filterPills.map((pill, i) => (
-              <Badge
-                key={i}
-                variant="secondary"
-                className="pl-2 pr-1 py-1 text-xs font-normal gap-1 border border-muted-foreground/20"
-              >
+              <span key={i} className="chip chip-accent pr-1.5">
                 {pill.label}
                 <button
+                  type="button"
                   onClick={pill.onRemove}
-                  className="ml-0.5 rounded-full hover:bg-muted-foreground/20 p-0.5 transition-colors"
+                  className="ml-1 hover:text-primary transition-colors"
                   aria-label={`Remove ${pill.label} filter`}
                 >
                   <X className="h-3 w-3" />
                 </button>
-              </Badge>
+              </span>
             ))}
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={() => router.push('/products')}
-              className="h-6 text-xs text-muted-foreground hover:text-foreground px-2"
+              className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground hover:text-accent px-2"
             >
               Clear all
-            </Button>
+            </button>
           </div>
         )}
-
-        {initialProducts.data.length > 0 && <Separator />}
 
         <ProductGrid
           products={initialProducts.data}
@@ -295,9 +254,7 @@ export function ProductListingContent({ initialProducts, categories, brands }: P
           limit={initialProducts.limit}
         />
 
-        {externalQuery && (
-          <ExternalResults query={externalQuery} />
-        )}
+        {externalQuery && <ExternalResults query={externalQuery} />}
       </div>
     </div>
   );

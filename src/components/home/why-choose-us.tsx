@@ -1,75 +1,78 @@
 'use client';
 
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 
-import { Globe, ShieldCheck, BrainCircuit, Truck, Cpu, Headphones } from 'lucide-react';
-import { cn } from '@/lib/utils';
-
-const reasons = [
-  { icon: Globe, title: 'Global Sourcing Network', description: 'Access to 500+ premium manufacturers worldwide ensuring competitive pricing and quality.' },
-  { icon: ShieldCheck, title: 'Quality Certified Products', description: 'ISO 9001:2024 certified with full traceability and compliance documentation.' },
-  { icon: BrainCircuit, title: 'Technical Expertise', description: 'Engineers with decades of industry experience providing expert technical support.' },
-  { icon: Truck, title: 'Fast Delivery', description: 'Strategic distribution centers ensuring 99.7% on-time delivery across 80+ countries.' },
-  { icon: Cpu, title: 'OEM Compatible', description: 'Components engineered to meet or exceed OEM specifications for seamless integration.' },
-  { icon: Headphones, title: '24/7 Support', description: 'Round-the-clock technical support and customer service in multiple languages.' },
+const points = [
+  {
+    num: '01',
+    title: 'Verified OEM & equivalent sourcing',
+    text: 'Clear sourcing channels with datasheet matching and traceability documentation aligned to your purchase specification.',
+  },
+  {
+    num: '02',
+    title: 'Cross-category consolidation',
+    text: 'Combine bearings, valves, sensors, electrical, and turbine spares into one shipment and one procurement point of contact.',
+  },
+  {
+    num: '03',
+    title: 'Technical RFQ assistance',
+    text: 'Share part numbers, nameplate photos, or incomplete drawings — our sales engineers help confirm exact replacements.',
+  },
+  {
+    num: '04',
+    title: 'Export-grade fulfillment',
+    text: 'Industrial packing, HS documentation, packing lists, and freight coordination built for domestic and international plants.',
+  },
 ];
-
-
 
 export function WhyChooseUs() {
   return (
-    <section className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          <div className="animate-fade-in-up">
-            <h2 className="text-sm font-semibold tracking-widest uppercase text-cyan-500 mb-4">
-              Why ZENTRYO
-            </h2>
-            <h3 className="text-4xl sm:text-5xl font-bold text-navy-900 leading-tight mb-6">
-              Why Choose{' '}
-              <span className="gradient-text">ZENTRYO</span>
-            </h3>
-            <p className="text-steel-600 leading-relaxed mb-8">
-              With decades of industrial expertise, we deliver comprehensive solutions
-              that keep your operations running at peak performance. Our commitment to
-              quality, reliability, and innovation sets us apart as a trusted partner
-              for the world&apos;s leading industrial enterprises.
+    <section className="bg-surface border-b border-border py-14 lg:py-20">
+      <div className="container-shell">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Sticky Editorial Column */}
+          <div className="lg:col-span-5 lg:sticky lg:top-32">
+            <p className="section-kicker mb-3">Why Zentryo · 03</p>
+            <h2 className="section-title">A partner built around uptime, not hype.</h2>
+            <p className="section-desc mt-4">
+              Industrial procurement fails when details slip. We focus on accurate part identification, straight lead-time communication, and reliable dispatch.
             </p>
 
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden mb-8">
-              <img
-                src="https://images.pexels.com/photos/19233057/pexels-photo-19233057.jpeg?auto=compress&cs=tinysrgb&w=800"
-                alt="Advanced manufacturing facility with robotic automation"
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-navy-950/15 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-6">
-                <div className="flex items-center gap-3">
-                  <Cpu className="h-8 w-8 text-cyan-400" />
-                  <div>
-                    <h4 className="text-lg font-bold text-[#ffffff]">Trusted by Industry Leaders</h4>
-                    <p className="text-sm text-[#9fb3c8]">Fortune 500 companies across power, oil & gas, marine, and manufacturing</p>
-                  </div>
-                </div>
-              </div>
+            {/* Hard-to-find callout box */}
+            <div className="mt-8 border border-border border-l-4 border-l-accent bg-background p-6">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
+                Obsolete / Urgent Part?
+              </p>
+              <p className="mt-2 text-base font-bold text-primary">
+                Looking for a hard-to-source OEM reference?
+              </p>
+              <p className="mt-1.5 text-sm text-muted-foreground leading-6">
+                Send the manufacturer name, part code, or equipment tag. We check global stockists and direct equivalents.
+              </p>
+              <Link
+                href="/rfq"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary hover:text-accent transition-colors"
+              >
+                Open RFQ Form <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-5 animate-fade-in-up">
-            {reasons.map((reason) => (
+          {/* Right Numbered Spec Ledger Box */}
+          <div className="lg:col-span-7 border border-border bg-border space-y-px">
+            {points.map((p) => (
               <div
-                key={reason.title}
-                className={cn(
-                  'group p-6 rounded-xl border border-steel-100 bg-white',
-                  'hover:border-cyan-200 hover:shadow-lg hover:shadow-cyan-500/5',
-                  'transition-all duration-300'
-                )}
+                key={p.num}
+                className="bg-surface p-6 sm:p-7 grid sm:grid-cols-[72px_1fr] gap-4 hover:bg-surface-alt transition-colors"
               >
-                <div className="w-10 h-10 rounded-lg bg-cyan-50 flex items-center justify-center mb-4 group-hover:bg-cyan-100 transition-colors">
-                  <reason.icon className="h-5 w-5 text-cyan-600" />
+                <div className="font-mono text-2xl font-bold text-accent tracking-tight tabular-nums">
+                  {p.num}
                 </div>
-                <h4 className="text-base font-bold text-navy-800 mb-2">{reason.title}</h4>
-                <p className="text-sm text-steel-500 leading-relaxed">{reason.description}</p>
+                <div>
+                  <h3 className="text-lg font-bold tracking-[-0.015em] text-primary">{p.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground leading-7">{p.text}</p>
+                </div>
               </div>
             ))}
           </div>

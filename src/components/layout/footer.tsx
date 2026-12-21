@@ -1,157 +1,148 @@
-'use client';
-
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  MapPin,
-  Phone,
-  Mail,
-  ChevronRight,
-  Globe,
-} from 'lucide-react';
+import { MapPin, Phone, Mail, ArrowUpRight, MessageCircle } from 'lucide-react';
 import { siteInfo, footerQuickLinks, footerProductLinks } from '@/constants/navigation';
 
+const resourceLinks = [
+  { name: 'Brands Directory', slug: '/brands' },
+  { name: 'Categories', slug: '/categories' },
+  { name: 'Certificates', slug: '/certificates' },
+  { name: 'Downloads', slug: '/downloads' },
+  { name: 'Resources', slug: '/resources' },
+  { name: 'FAQ', slug: '/faq' },
+];
+
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  const year = new Date().getFullYear();
+  const waDigits = siteInfo.phone.replace(/[^0-9]/g, '').slice(-10);
 
   return (
-    <footer className="bg-navy-950 text-[#bcccdc]">
-      <div className="max-w-7xl mx-auto px-4 py-16 lg:py-20">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-12">
-          <div>
-            <Link href="/" className="flex items-center mb-5">
-              <Image src="/images/logo.png" alt="ZENTRYO" width={180} height={52} className="object-contain" />
-            </Link>
-            <p className="text-sm text-[#829ab1] leading-relaxed mb-6">
-              {siteInfo.description}
-            </p>
-            <div className="flex items-center gap-3">
-              <a
-                href={siteInfo.social.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center w-10 h-10 rounded-lg bg-navy-950 text-[#829ab1] hover:bg-cyan-500 hover:text-[#ffffff] transition-all duration-300"
-                aria-label="LinkedIn"
-              >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                </svg>
+    <footer className="bg-surface-dark text-[#d5d8dd] border-t border-border-dark">
+      <div className="container-shell py-12 lg:py-14">
+        {/* Structured architectural box grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-px bg-border-dark border border-border-dark">
+          {/* Brand & address box */}
+          <div className="lg:col-span-4 bg-surface-dark-alt p-7 flex flex-col justify-between gap-6">
+            <div>
+              <Link href="/" className="inline-block bg-white px-3.5 py-2.5 border border-[#2d323b]">
+                <Image
+                  src="/images/logo-main.png"
+                  alt="ZENTRYO"
+                  width={168}
+                  height={46}
+                  className="h-9 w-auto object-contain"
+                />
+              </Link>
+              <p className="mt-5 text-sm leading-6 text-[#9ea3ac] max-w-sm">
+                B2B sourcing partner for industrial automation, bearings, valves, turbine spares, and OEM replacement components — shipped globally with full documentation.
+              </p>
+            </div>
+            <div className="space-y-2.5 pt-5 border-t border-border-dark text-xs text-[#c2c6cc]">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="h-3.5 w-3.5 mt-0.5 text-accent shrink-0" />
+                <span className="leading-5">{siteInfo.address}</span>
+              </div>
+              <a href={`tel:${siteInfo.phone}`} className="flex items-center gap-2.5 hover:text-white transition-colors tabular-nums">
+                <Phone className="h-3.5 w-3.5 text-accent shrink-0" />
+                <span>{siteInfo.phone}</span>
               </a>
-              <a
-                href={siteInfo.social.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center w-10 h-10 rounded-lg bg-navy-950 text-[#829ab1] hover:bg-cyan-500 hover:text-[#ffffff] transition-all duration-300"
-                aria-label="Twitter"
-              >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
-              <a
-                href={siteInfo.social.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center w-10 h-10 rounded-lg bg-navy-950 text-[#829ab1] hover:bg-cyan-500 hover:text-[#ffffff] transition-all duration-300"
-                aria-label="YouTube"
-              >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                </svg>
+              <a href={`mailto:${siteInfo.email}`} className="flex items-center gap-2.5 hover:text-white transition-colors">
+                <Mail className="h-3.5 w-3.5 text-accent shrink-0" />
+                <span>{siteInfo.email}</span>
               </a>
             </div>
           </div>
 
-          <div>
-            <h3 className="text-[#ffffff] text-sm font-semibold uppercase tracking-wider mb-5">
-              Quick Links
+          {/* Company box */}
+          <div className="lg:col-span-2 bg-surface-dark-alt p-7">
+            <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7c818a] mb-5 flex items-center gap-2">
+              <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" />
+              Company
             </h3>
             <ul className="space-y-2.5">
               {footerQuickLinks.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.slug}
-                    className="flex items-center gap-1.5 text-sm text-[#829ab1] hover:text-cyan-400 transition-colors group"
-                  >
-                    <ChevronRight className="h-3 w-3 text-cyan-500 opacity-0 -ml-1 group-hover:opacity-100 group-hover:ml-0 transition-all duration-200" />
-                    <span>{link.name}</span>
+                <li key={link.slug + link.name}>
+                  <Link href={link.slug} className="text-sm text-[#c8cbd0] hover:text-white transition-colors">
+                    {link.name}
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/about" className="text-sm text-[#c8cbd0] hover:text-white transition-colors">
+                  About Us
+                </Link>
+              </li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-[#ffffff] text-sm font-semibold uppercase tracking-wider mb-5">
-              Products
+          {/* Products box */}
+          <div className="lg:col-span-3 bg-surface-dark-alt p-7">
+            <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7c818a] mb-5 flex items-center gap-2">
+              <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" />
+              Catalogue
             </h3>
             <ul className="space-y-2.5">
               {footerProductLinks.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.slug}
-                    className="flex items-center gap-1.5 text-sm text-[#829ab1] hover:text-cyan-400 transition-colors group"
-                  >
-                    <ChevronRight className="h-3 w-3 text-cyan-500 opacity-0 -ml-1 group-hover:opacity-100 group-hover:ml-0 transition-all duration-200" />
-                    <span>{link.name}</span>
+                <li key={link.slug}>
+                  <Link href={link.slug} className="text-sm text-[#c8cbd0] hover:text-white transition-colors">
+                    {link.name}
                   </Link>
                 </li>
               ))}
             </ul>
+            <div className="mt-5 pt-4 border-t border-border-dark grid grid-cols-2 gap-y-2 gap-x-3">
+              {resourceLinks.map((link) => (
+                <Link key={link.slug} href={link.slug} className="text-xs text-[#8f949d] hover:text-white transition-colors">
+                  {link.name}
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div>
-            <h3 className="text-[#ffffff] text-sm font-semibold uppercase tracking-wider mb-5">
-              Contact Us
-            </h3>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-cyan-500 shrink-0 mt-0.5" />
-                <span className="text-sm text-[#829ab1] leading-relaxed">
-                  {siteInfo.address}
-                </span>
-              </li>
-              <li>
-                <a
-                  href={`tel:${siteInfo.phone}`}
-                  className="flex items-center gap-3 text-sm text-[#829ab1] hover:text-cyan-400 transition-colors"
-                >
-                  <Phone className="h-5 w-5 text-cyan-500 shrink-0" />
-                  <span>{siteInfo.phone} | {siteInfo.secondaryPhone}</span>
+          {/* Procurement Desk box */}
+          <div className="lg:col-span-3 bg-[#15181d] p-7 flex flex-col justify-between gap-6 border-t-2 border-t-accent lg:border-t-0 lg:border-l-2 lg:border-l-accent">
+            <div>
+              <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-accent mb-3">
+                RFQ / Procurement Desk
+              </h3>
+              <p className="text-sm text-[#b2b7bf] leading-6">
+                Send your part number, OEM brand, or complete BOM. Receive availability, pricing, and lead times clearly.
+              </p>
+              <div className="mt-4 space-y-1 font-mono text-xs">
+                <a href={`mailto:${siteInfo.email}`} className="block text-white hover:text-accent transition-colors break-all">
+                  {siteInfo.email}
                 </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${siteInfo.email}`}
-                  className="flex items-center gap-3 text-sm text-[#829ab1] hover:text-cyan-400 transition-colors"
-                >
-                  <Mail className="h-5 w-5 text-cyan-500 shrink-0" />
-                  <span>{siteInfo.email} | {siteInfo.contactEmail}</span>
+                <a href={`mailto:${siteInfo.contactEmail}`} className="block text-[#9ba0a8] hover:text-white transition-colors break-all">
+                  {siteInfo.contactEmail}
                 </a>
-              </li>
-            </ul>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Link href="/rfq" className="btn-primary w-full justify-between">
+                <span>Submit RFQ</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <a
+                href={`https://wa.me/91${waDigits}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline-dark w-full justify-between"
+              >
+                <span>WhatsApp Desk</span>
+                <MessageCircle className="h-4 w-4" />
+              </a>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="border-t border-navy-800">
-        <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-steel-500">
-            &copy; {currentYear} {siteInfo.name}. All rights reserved.
-          </p>
+        {/* Bottom ledger bar */}
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[11px] text-[#7c818a]">
+          <p>© {year} {siteInfo.name}. Industrial Engineering &amp; Supply.</p>
           <div className="flex items-center gap-6">
-            <Link
-              href="/privacy"
-              className="text-xs text-steel-500 hover:text-cyan-400 transition-colors"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/terms"
-              className="text-xs text-steel-500 hover:text-cyan-400 transition-colors"
-            >
-              Terms of Service
-            </Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+            <Link href="/faq" className="hover:text-white transition-colors">FAQ</Link>
+            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
           </div>
         </div>
       </div>

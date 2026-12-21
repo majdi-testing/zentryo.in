@@ -1,94 +1,110 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Package, Wrench, Cpu, Gauge, Settings, Zap, Thermometer, Wind, Droplets, Cog, Hammer, Filter } from 'lucide-react';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
-import { Card, CardContent } from '@/components/ui/card';
+import { ArrowUpRight, Flame, Cog, Sliders, Cpu, Gauge, Zap, RotateCw, ShieldCheck, Pipette, Package } from 'lucide-react';
+import { PageHero } from '@/components/layout/page-hero';
+import { CTASection } from '@/components/layout/cta-section';
+import { getCatalogStats, getCategories, getCategoryTypes } from '@/lib/catalog/db';
 import { siteConfig } from '@/config/site';
-import { getCategories } from '@/lib/data-service';
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: 'Industrial Product Categories',
-    description: `Browse industrial product categories at ${siteConfig.name}: bearings, valves, automation, sensors, hydraulics, pneumatics, and electrical components.`,
-    alternates: { canonical: `${siteConfig.url}/categories` },
-  };
-}
+export const dynamic = 'force-dynamic';
 
-const categoryIconMap: Record<string, React.ReactNode> = {
-  'bearings': <Cog className="h-7 w-7" />,
-  'valves': <Wrench className="h-7 w-7" />,
-  'automation': <Cpu className="h-7 w-7" />,
-  'controllers': <Gauge className="h-7 w-7" />,
-  'sensors': <Thermometer className="h-7 w-7" />,
-  'manifolds': <Settings className="h-7 w-7" />,
-  'turbine-parts': <Zap className="h-7 w-7" />,
-  'plc-accessories': <Cpu className="h-7 w-7" />,
-  'hydraulics': <Droplets className="h-7 w-7" />,
-  'pneumatics': <Wind className="h-7 w-7" />,
-  'seals': <Filter className="h-7 w-7" />,
-  'filters': <Filter className="h-7 w-7" />,
-  'gears': <Cog className="h-7 w-7" />,
-  'couplings': <Settings className="h-7 w-7" />,
-  'fasteners': <Hammer className="h-7 w-7" />,
-  'electrical': <Zap className="h-7 w-7" />,
+export const metadata: Metadata = {
+  title: 'Product Categories — Gas Turbine & Industrial Parts',
+  description: `Browse all product categories at ${siteConfig.name}: turbine parts, compressors, valves, automation, instrumentation, electrical, bearings, seals, and piping.`,
+  alternates: { canonical: `${siteConfig.url}/categories` },
 };
 
-export default async function CategoriesPage() {
-  const categories = await getCategories();
+const iconMap: Record<string, React.ReactNode> = {
+  Flame: <Flame className="h-5 w-5" />,
+  Cog: <Cog className="h-5 w-5" />,
+  Sliders: <Sliders className="h-5 w-5" />,
+  Cpu: <Cpu className="h-5 w-5" />,
+  Gauge: <Gauge className="h-5 w-5" />,
+  Zap: <Zap className="h-5 w-5" />,
+  RotateCw: <RotateCw className="h-5 w-5" />,
+  ShieldCheck: <ShieldCheck className="h-5 w-5" />,
+  Pipette: <Pipette className="h-5 w-5" />,
+};
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    itemListElement: categories.map((c, i) => ({
-      '@type': 'ListItem', position: i + 1,
-      item: { '@type': 'Product', name: c.name, description: c.shortDescription },
-    })),
-  };
+export default function CategoriesPage() {
+  const categories = getCategories();
+  const stats = getCatalogStats();
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <PageHero
+        eyebrow="Catalogue Taxonomy"
+        title="Product categories"
+        description="Unified gas turbine and industrial spare parts hierarchy across 9 core engineering families and 40+ specialized part types."
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Categories' }]}
+        meta={
+          <>
+            <span className="hero-chip hero-chip-strong hero-chip-mono">
+              {stats.productCount.toLocaleString('en-US')} total parts
+            </span>
+            <span className="hero-chip hero-chip-mono">{categories.length} families</span>
+          </>
+        }
+      />
 
-      <section className="relative overflow-hidden gradient-blue">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Categories' }]} />
-          <div className="max-w-3xl animate-fade-in-up">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#ffffff] mb-4">Product Categories</h1>
-            <p className="text-xl text-[#bcccdc] leading-relaxed">
-              Explore our comprehensive range of industrial product categories, from bearings and valves to automation systems and electrical components.
-            </p>
+      <section className="section-shell">
+        <div className="container-shell">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-border border border-border">
+            {categories.map((cat, idx) => {
+              const subTypes = getCategoryTypes(cat.slug, 1).slice(0, 5);
+              return (
+                <article key={cat.slug} className="bg-surface flex flex-col justify-between">
+                  <div className="p-6 flex-1">
+                    <div className="flex items-center justify-between mb-5">
+                      <span className="w-10 h-10 border border-border bg-background flex items-center justify-center text-accent">
+                        {iconMap[cat.icon] || <Package className="h-5 w-5" />}
+                      </span>
+                      <span className="font-mono text-[10px] font-semibold text-muted-foreground tracking-[0.1em]">
+                        CAT-{String(idx + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <Link href={`/products?category=${cat.slug}`} className="group block">
+                      <h2 className="text-xl font-bold tracking-[-0.02em] text-primary group-hover:text-accent transition-colors">
+                        {cat.name}
+                      </h2>
+                    </Link>
+                    <p className="mt-2 text-xs text-muted-foreground leading-6 line-clamp-2">
+                      {cat.description}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {subTypes.map((st) => (
+                        <Link
+                          key={st.slug}
+                          href={`/products?category=${cat.slug}&type=${st.slug}`}
+                          className="chip hover:border-primary hover:text-primary transition-colors"
+                        >
+                          {st.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                  <Link
+                    href={`/products?category=${cat.slug}`}
+                    className="px-6 py-3.5 border-t border-border bg-background hover:bg-primary hover:text-white flex items-center justify-between transition-colors font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary"
+                  >
+                    <span className="tabular-nums">{cat.count.toLocaleString('en-US')} parts</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </article>
+              );
+            })}
           </div>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-950/80 to-transparent" />
       </section>
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {categories.map((category, index) => (
-              <Link key={category.slug} href={`/categories/${category.slug}`} className="group animate-fade-in-up" style={{ animationDelay: `${index * 0.05}s` }}>
-                <Card className="h-full border border-steel-100 hover:border-cyan-300 shadow-sm hover:shadow-xl transition-all hover:-translate-y-1">
-                  <CardContent className="p-6">
-                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-navy-50 to-navy-100 flex items-center justify-center mb-4 group-hover:from-navy-950 group-hover:to-navy-800 transition-all">
-                      <div className="text-navy-700 group-hover:text-cyan-400 transition-colors">
-                        {categoryIconMap[category.slug] || <Package className="h-7 w-7" />}
-                      </div>
-                    </div>
-                    <h2 className="text-lg font-bold text-navy-900 group-hover:text-cyan-600 transition-colors mb-2">{category.name}</h2>
-                    <p className="text-sm text-steel-500 mb-3 line-clamp-2">{category.shortDescription}</p>
-                    <div className="flex items-center gap-1.5 text-sm text-cyan-600 font-medium">
-                      <Package className="h-3.5 w-3.5" />
-                      <span>{category.productCount} products</span>
-                      <ArrowRight className="h-3.5 w-3.5 ml-auto group-hover:translate-x-0.5 transition-transform" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <CTASection
+        heading="Need help identifying a category?"
+        description="Search directly by part number or send your BOM to our procurement desk."
+        buttons={[
+          { label: 'Submit RFQ', href: '/rfq', variant: 'primary' },
+          { label: 'A–Z Part Index', href: '/part-numbers', variant: 'secondary' },
+        ]}
+      />
     </>
   );
 }

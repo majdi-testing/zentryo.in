@@ -1,28 +1,19 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ArrowRight, CheckCircle, BrainCircuit, Truck, Wrench, GraduationCap, SearchCheck, Hammer } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { siteConfig } from '@/config/site';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { PageHero } from '@/components/layout/page-hero';
 import { getServiceBySlug, getServices } from '@/lib/repository';
 import { CTASection } from '@/components/layout/cta-section';
 
-const iconMap: Record<string, React.ReactNode> = {
-  'engineering-consulting': <BrainCircuit className="h-8 w-8" />,
-  'supply-chain': <Truck className="h-8 w-8" />,
-  'maintenance-repair': <Wrench className="h-8 w-8" />,
-  'technical-training': <GraduationCap className="h-8 w-8" />,
-  'quality-inspection': <SearchCheck className="h-8 w-8" />,
-  'custom-fabrication': <Hammer className="h-8 w-8" />,
-};
-
 const serviceImages: Record<string, string> = {
-  'engineering-consulting': 'https://images.pexels.com/photos/3846251/pexels-photo-3846251.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  'supply-chain': 'https://images.pexels.com/photos/36694994/pexels-photo-36694994.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  'maintenance-repair': 'https://images.pexels.com/photos/35290678/pexels-photo-35290678.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  'technical-training': 'https://images.pexels.com/photos/35216547/pexels-photo-35216547.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  'quality-inspection': 'https://images.pexels.com/photos/32845674/pexels-photo-32845674.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  'custom-fabrication': 'https://images.pexels.com/photos/30117046/pexels-photo-30117046.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  'engineering-consulting': '/images/catalog/engineering-workshop.jpg',
+  'supply-chain': '/images/catalog/supply-warehouse.jpg',
+  'maintenance-repair': '/images/catalog/maintenance-repair.jpg',
+  'technical-training': '/images/catalog/automation-lab.jpg',
+  'quality-inspection': '/images/catalog/mro-tools.jpg',
+  'custom-fabrication': '/images/catalog/custom-fabrication.jpg',
 };
 
 export async function generateStaticParams() {
@@ -63,47 +54,62 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <Image src={serviceImages[slug]} alt={service.name} fill sizes="100vw" className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a1f42]/95 via-[#0a1f42]/90 to-[#0a1f42]/80" />
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: service.name }]} />
-          <div className="max-w-3xl">
-            <div className="w-16 h-16 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-6">
-              <div className="text-cyan-400">{iconMap[slug]}</div>
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#ffffff] mb-4">{service.name}</h1>
-            <p className="text-xl text-[#bcccdc] leading-relaxed">{service.description}</p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-950/80 to-transparent" />
-      </section>
+      <PageHero
+        eyebrow="Service Specification"
+        title={service.name}
+        description={service.description}
+        crumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Services', href: '/services' },
+          { label: service.name },
+        ]}
+        meta={
+          <>
+            <span className="hero-chip hero-chip-strong hero-chip-mono">
+              {service.features.length} deliverables
+            </span>
+          </>
+        }
+      />
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16">
-            <div>
-              <h2 className="text-sm font-semibold tracking-widest uppercase text-cyan-600 mb-4">Features</h2>
-              <h3 className="text-3xl font-bold text-navy-900 mb-6">What We Offer</h3>
-              <div className="space-y-4">
+      <section className="section-shell bg-surface">
+        <div className="container-shell space-y-8">
+          <div className="border border-border overflow-hidden relative aspect-[21/9] min-h-[240px] bg-surface-dark">
+            <Image
+              src={serviceImages[slug] || serviceImages['engineering-consulting']}
+              alt={service.name}
+              fill
+              sizes="100vw"
+              className="object-cover"
+            />
+            <span className="absolute bottom-4 left-4 bg-surface-dark/90 border border-white/15 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+              SRV · {slug}
+            </span>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-px bg-border border border-border">
+            <div className="bg-surface p-7 lg:p-8">
+              <p className="section-kicker mb-3">Included</p>
+              <h2 className="text-2xl font-bold text-primary mb-5">What We Offer</h2>
+              <div className="divide-y divide-border border border-border">
                 {service.features.map((f) => (
-                  <div key={f} className="flex items-start gap-3 p-4 rounded-xl bg-steel-50 border border-steel-100">
-                    <CheckCircle className="h-5 w-5 text-cyan-500 shrink-0 mt-0.5" />
-                    <span className="text-steel-700 font-medium">{f}</span>
+                  <div key={f} className="px-4 py-3.5 flex items-start gap-3 bg-background">
+                    <CheckCircle2 className="h-4 w-4 text-accent shrink-0 mt-0.5" />
+                    <span className="text-sm font-medium text-primary">{f}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <div>
-              <h2 className="text-sm font-semibold tracking-widest uppercase text-cyan-600 mb-4">Benefits</h2>
-              <h3 className="text-3xl font-bold text-navy-900 mb-6">Why Choose Us</h3>
-              <div className="space-y-4">
-                {service.benefits.map((b) => (
-                  <div key={b} className="flex items-start gap-3 p-4 rounded-xl bg-cyan-50 border border-cyan-100">
-                    <ArrowRight className="h-5 w-5 text-cyan-500 shrink-0 mt-0.5" />
-                    <span className="text-cyan-800 font-medium">{b}</span>
+            <div className="bg-surface p-7 lg:p-8">
+              <p className="section-kicker mb-3">Impact</p>
+              <h2 className="text-2xl font-bold text-primary mb-5">Why Choose Us</h2>
+              <div className="divide-y divide-border border border-border">
+                {service.benefits.map((b, i) => (
+                  <div key={b} className="px-4 py-3.5 flex items-start gap-3 bg-surface-alt/50">
+                    <span className="font-mono text-xs font-bold text-accent shrink-0 mt-0.5">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-sm font-medium text-primary">{b}</span>
                   </div>
                 ))}
               </div>
@@ -114,10 +120,10 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
       <CTASection
         variant="light"
-        heading="Ready to Get Started?"
-        description={`Contact our team to discuss how our ${service.name.toLowerCase()} can benefit your operations.`}
+        heading="Ready to get started?"
+        description={`Contact our team to discuss how ${service.name.toLowerCase()} can support your plant operations.`}
         buttons={[
-          { label: 'Contact Us', href: '/contact', variant: 'primary', icon: <ArrowRight className="h-4 w-4" /> },
+          { label: 'Contact Us', href: '/contact', variant: 'primary' },
           { label: 'Submit RFQ', href: '/rfq', variant: 'secondary' },
         ]}
       />

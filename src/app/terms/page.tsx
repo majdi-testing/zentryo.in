@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { PageHero } from '@/components/layout/page-hero';
 import { siteConfig } from '@/config/site';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,86 +15,69 @@ export default function TermsPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden gradient-blue">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-500/[0.04] via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
-          <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Terms of Service' }]} />
-          <div className="max-w-3xl animate-fade-in-up">
-            <h1 className="text-4xl md:text-5xl font-bold text-[#ffffff] mb-4">Terms of Service</h1>
-            <p className="text-[#9fb3c8]">Last updated: {lastUpdated}</p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-navy-950/80 to-transparent" />
-      </section>
+      <PageHero
+        eyebrow="Legal Document"
+        title="Terms of Service"
+        description={`Commercial and website usage terms for ${siteConfig.name}.`}
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Terms of Service' }]}
+        meta={<span className="hero-chip hero-chip-mono">Updated {lastUpdated}</span>}
+        compact
+      />
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
-          <div className="prose prose-lg max-w-none text-steel-700 space-y-6 animate-fade-in-up">
-            <h2 className="text-2xl font-bold text-navy-900">1. Acceptance of Terms</h2>
+      <section className="section-shell">
+        <div className="container-shell max-w-4xl">
+          <div className="border border-border bg-surface p-7 sm:p-10 prose-industrial text-[15px]">
+            <h2>1. Acceptance of Terms</h2>
             <p>
-              By accessing or using the ZENTRYO website and services, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, you may not access our website or use our services.
+              By accessing or using the ZENTRYO website and services, you agree to be bound by these Terms of Service.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">2. Description of Services</h2>
+            <h2>2. Description of Services</h2>
             <p>
-              ZENTRYO provides industrial engineering components, automation systems, gas turbine spare parts, OEM components, and related services. We reserve the right to modify, suspend, or discontinue any aspect of our services at any time without prior notice.
+              ZENTRYO supplies industrial engineering components, automation systems, gas turbine spare parts, OEM components, and related sourcing services.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">3. User Responsibilities</h2>
-            <p>As a user of our website and services, you agree to:</p>
-            <ul className="list-disc pl-6 space-y-1">
-              <li>Provide accurate and complete information</li>
-              <li>Maintain the confidentiality of your account credentials</li>
-              <li>Use our services in compliance with all applicable laws</li>
-              <li>Not engage in any activity that disrupts or interferes with our systems</li>
-              <li>Not attempt to gain unauthorized access to any part of our platform</li>
+            <h2>3. User Responsibilities</h2>
+            <ul>
+              <li>Provide accurate and complete enquiry and specification information</li>
+              <li>Use our website and catalogue in compliance with applicable laws</li>
+              <li>Do not disrupt, scrape abusively, or interfere with site systems</li>
             </ul>
 
-            <h2 className="text-2xl font-bold text-navy-900">4. Product Information and Pricing</h2>
+            <h2>4. Product Information &amp; Quotations</h2>
             <p>
-              We strive to provide accurate product descriptions, specifications, and pricing. However, we do not warrant that product descriptions, specifications, or pricing are error-free. We reserve the right to correct any errors and update information without prior notice.
-            </p>
-            <p>
-              All prices are in US Dollars (USD) unless otherwise stated. Prices are subject to change without notice. Quoted prices are valid for the period specified in the quotation.
+              We aim to keep product references, specifications, and descriptions accurate. Final pricing, availability, Incoterms, and lead times are confirmed solely via formal written quotation.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">5. Orders and Payment</h2>
+            <h2>5. Orders &amp; Payment</h2>
             <p>
-              All orders are subject to acceptance and availability. We reserve the right to refuse or cancel any order. Payment terms are specified in the invoice or quotation. Title to products passes upon delivery to the carrier.
+              All orders are subject to written acceptance and stock confirmation. Payment terms are specified on the official quotation or invoice.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">6. Shipping and Delivery</h2>
+            <h2>6. Shipping &amp; Delivery</h2>
             <p>
-              Shipping costs and delivery times are estimates and may vary. Risk of loss passes to the buyer upon delivery to the carrier. We are not responsible for delays caused by circumstances beyond our reasonable control.
+              Delivery timelines are estimates and depend on carrier schedules, customs clearance, and stock location. Risk of loss follows the agreed Incoterms on the purchase order.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">7. Returns and Warranties</h2>
+            <h2>7. Returns &amp; Warranties</h2>
             <p>
-              Our return policy and product warranties are outlined in separate documents available upon request. Standard return window is 30 days from receipt for eligible items. Custom and made-to-order items are subject to specific terms.
+              Manufacturer warranties and return eligibility are communicated with each order quotation. Custom-sourced and made-to-order items are non-returnable unless otherwise agreed.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">8. Intellectual Property</h2>
+            <h2>8. Intellectual Property</h2>
             <p>
-              All content on our website, including text, graphics, logos, images, and software, is the property of ZENTRYO or its licensors and is protected by intellectual property laws. You may not reproduce, distribute, or create derivative works without our express written consent.
+              All website content, layout, text, and graphics belong to ZENTRYO or its respective licensors. Third-party manufacturer names and trademarks belong to their respective owners and are used strictly for product identification and compatibility reference.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">9. Limitation of Liability</h2>
+            <h2>9. Limitation of Liability</h2>
             <p>
-              ZENTRYO shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of our website or services. Our total liability for any claim shall not exceed the amount paid by you for the specific product or service giving rise to the claim.
+              ZENTRYO shall not be liable for indirect, incidental, or consequential damages arising from website usage or order delays. Total liability shall not exceed the amount paid for the specific component or service in question.
             </p>
 
-            <h2 className="text-2xl font-bold text-navy-900">10. Governing Law</h2>
+            <h2>10. Contact Information</h2>
             <p>
-              These terms shall be governed by and construed in accordance with the laws of the State of Texas, United States, without regard to its conflict of law provisions. Any disputes shall be resolved in the courts of Harris County, Texas.
-            </p>
-
-            <h2 className="text-2xl font-bold text-navy-900">11. Contact Information</h2>
-            <p>
-              For questions about these Terms of Service, please contact us:
-            </p>
-            <p>
-              Email: <a href={`mailto:${siteConfig.contact.email}`} className="text-cyan-600 hover:underline">{siteConfig.contact.email}</a><br />
-              Phone: <a href={`tel:${siteConfig.contact.phone}`} className="text-cyan-600 hover:underline">{siteConfig.contact.phone}</a><br />
+              Email: <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a><br />
+              Phone: <a href={`tel:${siteConfig.contact.phone}`}>{siteConfig.contact.phone}</a><br />
               Address: {siteConfig.contact.address}
             </p>
           </div>
