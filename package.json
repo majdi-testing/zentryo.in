@@ -6,7 +6,7 @@
     "predev": "node scripts/reassemble-catalog.mjs",
     "dev": "next dev",
     "prebuild": "node scripts/reassemble-catalog.mjs",
-    "build": "next build",
+    "build": "next build --webpack",
     "prestart": "node scripts/reassemble-catalog.mjs",
     "start": "next start",
     "catalog:chunk": "node scripts/chunk-catalog.mjs",
