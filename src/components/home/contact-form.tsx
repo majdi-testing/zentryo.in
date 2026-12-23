@@ -1,10 +1,12 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { Send, Mail, Phone, MapPin, Clock, CheckCircle2 } from 'lucide-react';
 import { siteInfo } from '@/constants/navigation';
+import { homeContent } from '@/content/home';
 
 export function HomeContactForm() {
+  const { cta } = homeContent;
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
@@ -40,12 +42,12 @@ export function HomeContactForm() {
           {/* Left Dark Contact Ledger */}
           <div className="lg:col-span-5 bg-surface-dark text-white p-7 sm:p-10 flex flex-col justify-between gap-8">
             <div>
-              <p className="section-kicker-dark mb-4">Direct Desk · 12</p>
+              <p className="section-kicker-dark mb-4">Direct Desk — 12</p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.06] text-white">
-                Send us your part requirement.
+                {cta.title}
               </h2>
               <p className="mt-4 text-sm text-[#a9aeb7] leading-7">
-                Share a part number, brand, quantity, or plant location. We respond with availability and a commercial quote.
+                {cta.description}
               </p>
             </div>
 

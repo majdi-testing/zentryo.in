@@ -1,8 +1,9 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight, Package, Cog, Gauge, Cpu, Activity, Fan, Droplets, Wind, Zap } from 'lucide-react';
+import { homeContent } from '@/content/home';
 
 export interface CategoryCard {
   slug: string;
@@ -24,8 +25,14 @@ const categoryMeta: Record<string, { icon: React.ElementType; image: string }> =
 };
 
 export function CategoriesSection({ categories }: { categories: CategoryCard[] }) {
-  const featured = categories.slice(0, 2);
-  const rest = categories.slice(2, 8);
+  const { categories: copy } = homeContent;
+  // Merge DB counts into the doc-defined category list (single source of copy)
+  const merged = copy.items.map((item) => {
+    const db = categories.find((c) => c.slug === item.slug);
+    return { ...item, productCount: db?.productCount ?? 0 };
+  });
+  const featured = merged.slice(0, 2);
+  const rest = merged.slice(2, 9);
 
   return (
     <section className="bg-surface border-b border-border py-14 lg:py-20">
@@ -33,20 +40,17 @@ export function CategoriesSection({ categories }: { categories: CategoryCard[] }
         {/* Header Bar */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-6 border-b border-border">
           <div>
-            <p className="section-kicker mb-3">Catalogue Index · 01</p>
-            <h2 className="section-title">Browse by product family.</h2>
-            <p className="section-desc mt-3">
-              Structured engineering categories covering automation, rotating machinery, valves, fluid power, and electrical hardware.
-            </p>
+            <p className="section-kicker mb-3">{copy.kicker}</p>
+            <h2 className="section-title">{copy.title}</h2>
+            <p className="section-desc mt-3">{copy.description}</p>
           </div>
-          <Link href="/categories" className="btn-outline shrink-0 self-start md:self-auto">
-            All Categories ({categories.length}) <ArrowUpRight className="h-4 w-4" />
+          <Link href={copy.ctaHref} className="btn-outline shrink-0 self-start md:self-auto">
+            {copy.ctaLabel} <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
 
-        {/* Bento Box Grid: 2 Large Featured Top + 6 Compact Matrix Bottom */}
+        {/* Bento Box Grid: 2 Large Featured Top + 7 Compact Matrix Bottom */}
         <div className="border border-border bg-border space-y-px">
-          {/* Top 2 Large Feature Boxes */}
           <div className="grid lg:grid-cols-2 gap-px bg-border">
             {featured.map((cat, idx) => {
               const meta = categoryMeta[cat.slug];
@@ -82,16 +86,14 @@ export function CategoriesSection({ categories }: { categories: CategoryCard[] }
                           <Icon className="h-4 w-4" />
                         </span>
                         <span className="font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
-                          {cat.productCount.toLocaleString()} items
+                          {cat.productCount > 0 ? `${cat.productCount.toLocaleString()} items` : 'View items'}
                         </span>
                       </div>
                       <h3 className="text-xl font-bold tracking-[-0.02em] text-primary group-hover:text-accent transition-colors">
                         {cat.name}
                       </h3>
-                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-2">
-                        {cat.subcategories?.length
-                          ? cat.subcategories.slice(0, 4).join(' · ')
-                          : 'Industrial grade components & OEM replacements'}
+                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                        {cat.description}
                       </p>
                     </div>
                     <div className="pt-3 border-t border-border flex items-center justify-between">
@@ -106,7 +108,6 @@ export function CategoriesSection({ categories }: { categories: CategoryCard[] }
             })}
           </div>
 
-          {/* Bottom 3x2 Hairline Category Matrix */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border">
             {rest.map((cat, idx) => {
               const meta = categoryMeta[cat.slug];
@@ -126,22 +127,18 @@ export function CategoriesSection({ categories }: { categories: CategoryCard[] }
                         <span className="font-mono text-[10px] font-semibold text-muted-foreground tracking-[0.1em]">
                           CAT-{String(idx + 3).padStart(2, '0')}
                         </span>
-                        <h3 className="text-[15px] font-bold text-primary group-hover:text-accent transition-colors truncate">
+                        <h3 className="text-[15px] font-bold text-primary group-hover:text-accent transition-colors">
                           {cat.name}
                         </h3>
                       </div>
                     </div>
                     <span className="font-mono text-[11px] font-semibold text-muted-foreground tabular-nums shrink-0 pt-0.5">
-                      {cat.productCount.toLocaleString()}
+                      {cat.productCount > 0 ? cat.productCount.toLocaleString() : ''}
                     </span>
                   </div>
 
                   <div className="flex items-end justify-between gap-3 pt-3 border-t border-border">
-                    <p className="text-xs text-muted-foreground line-clamp-1">
-                      {cat.subcategories?.length
-                        ? cat.subcategories.slice(0, 3).join(' · ')
-                        : 'Industrial components'}
-                    </p>
+                    <p className="text-xs text-muted-foreground line-clamp-2">{cat.description}</p>
                     <ArrowUpRight className="h-3.5 w-3.5 text-muted shrink-0 group-hover:text-accent transition-colors" />
                   </div>
                 </Link>

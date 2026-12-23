@@ -1,67 +1,39 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-
-const points = [
-  {
-    num: '01',
-    title: 'Verified OEM & equivalent sourcing',
-    text: 'Clear sourcing channels with datasheet matching and traceability documentation aligned to your purchase specification.',
-  },
-  {
-    num: '02',
-    title: 'Cross-category consolidation',
-    text: 'Combine bearings, valves, sensors, electrical, and turbine spares into one shipment and one procurement point of contact.',
-  },
-  {
-    num: '03',
-    title: 'Technical RFQ assistance',
-    text: 'Share part numbers, nameplate photos, or incomplete drawings — our sales engineers help confirm exact replacements.',
-  },
-  {
-    num: '04',
-    title: 'Export-grade fulfillment',
-    text: 'Industrial packing, HS documentation, packing lists, and freight coordination built for domestic and international plants.',
-  },
-];
+import { homeContent } from '@/content/home';
 
 export function WhyChooseUs() {
+  const { whyChooseUs } = homeContent;
   return (
     <section className="bg-surface border-b border-border py-14 lg:py-20">
       <div className="container-shell">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Sticky Editorial Column */}
           <div className="lg:col-span-5 lg:sticky lg:top-32">
-            <p className="section-kicker mb-3">Why Zentryo · 03</p>
-            <h2 className="section-title">A partner built around uptime, not hype.</h2>
-            <p className="section-desc mt-4">
-              Industrial procurement fails when details slip. We focus on accurate part identification, straight lead-time communication, and reliable dispatch.
-            </p>
+            <p className="section-kicker mb-3">{whyChooseUs.kicker}</p>
+            <h2 className="section-title">{whyChooseUs.title}</h2>
+            <p className="section-desc mt-4">{whyChooseUs.description}</p>
 
-            {/* Hard-to-find callout box */}
             <div className="mt-8 border border-border border-l-4 border-l-accent bg-background p-6">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
-                Obsolete / Urgent Part?
+                {whyChooseUs.callout.label}
               </p>
-              <p className="mt-2 text-base font-bold text-primary">
-                Looking for a hard-to-source OEM reference?
-              </p>
-              <p className="mt-1.5 text-sm text-muted-foreground leading-6">
-                Send the manufacturer name, part code, or equipment tag. We check global stockists and direct equivalents.
-              </p>
+              <p className="mt-2 text-base font-bold text-primary">{whyChooseUs.callout.title}</p>
+              <p className="mt-1.5 text-sm text-muted-foreground leading-6">{whyChooseUs.callout.text}</p>
               <Link
-                href="/rfq"
+                href={whyChooseUs.callout.ctaHref}
                 className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-primary hover:text-accent transition-colors"
               >
-                Open RFQ Form <ArrowUpRight className="h-3.5 w-3.5" />
+                {whyChooseUs.callout.ctaLabel} <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
 
           {/* Right Numbered Spec Ledger Box */}
           <div className="lg:col-span-7 border border-border bg-border space-y-px">
-            {points.map((p) => (
+            {whyChooseUs.points.map((p) => (
               <div
                 key={p.num}
                 className="bg-surface p-6 sm:p-7 grid sm:grid-cols-[72px_1fr] gap-4 hover:bg-surface-alt transition-colors"

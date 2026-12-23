@@ -5,15 +5,9 @@ import Image from 'next/image';
 import { ArrowUpRight, Search, ShieldCheck, Truck, Clock, Globe, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { homeContent } from '@/content/home';
 
-const proofBar = [
-  { code: '01', icon: ShieldCheck, label: 'Genuine Sourcing', value: 'OEM & verified equivalents' },
-  { code: '02', icon: Truck, label: 'Export Dispatch', value: 'Air, sea & courier documentation' },
-  { code: '03', icon: Clock, label: 'Fast RFQ Desk', value: 'Clear pricing & lead times' },
-  { code: '04', icon: Globe, label: 'Multi-Sector Supply', value: 'Power, O&G, Marine & Mfg' },
-];
-
-const quickTags = ['Bearings', 'PLC Modules', 'Valves', 'Turbine Parts', 'Sensors'];
+const proofIcons = [ShieldCheck, Truck, Globe, Clock];
 
 const capabilities = [
   { label: 'Indexed Parts', value: '93K+', sub: 'Real SKUs' },
@@ -25,6 +19,7 @@ const capabilities = [
 export function HomeHero() {
   const router = useRouter();
   const [q, setQ] = useState('');
+  const { hero } = homeContent;
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,12 +52,12 @@ export function HomeHero() {
             {/* LEFT 7-col Primary Statement & Search Console Box */}
             <div className="lg:col-span-7 bg-surface p-6 sm:p-9 lg:p-12 flex flex-col justify-between gap-8">
               <div>
-                <p className="section-kicker mb-5">B2B Engineering &amp; Spare Parts Supply</p>
-                <h1 className="text-[clamp(2.35rem,5vw,4.25rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-primary max-w-[14ch] text-balance">
-                  Industrial parts, sourced right.
+                <p className="section-kicker mb-5">{hero.kicker}</p>
+                <h1 className="text-[clamp(2.35rem,5vw,4.25rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-primary max-w-[18ch] text-balance">
+                  {hero.h1}
                 </h1>
-                <p className="mt-5 text-[15px] sm:text-[16px] leading-[1.68] text-muted-foreground max-w-[54ch]">
-                  Find automation modules, bearings, valves, hydraulics, and gas turbine spares against part numbers or full BOMs — backed by practical technical verification and export-ready delivery.
+                <p className="mt-5 text-[15px] sm:text-[16px] leading-[1.68] text-muted-foreground max-w-[58ch]">
+                  {hero.description}
                 </p>
               </div>
 
@@ -73,8 +68,8 @@ export function HomeHero() {
                     htmlFor="hero-search"
                     className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-2.5"
                   >
-                    <span>Part Finder / Catalogue Lookup</span>
-                    <span className="hidden sm:inline text-primary">SKU · MPN · Brand</span>
+                    <span>{hero.searchLabel}</span>
+                    <span className="hidden sm:inline text-primary">{hero.searchHint}</span>
                   </label>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <div className="relative flex-1">
@@ -83,7 +78,7 @@ export function HomeHero() {
                         id="hero-search"
                         value={q}
                         onChange={(e) => setQ(e.target.value)}
-                        placeholder="e.g. SKF 6205, Siemens S7, gate valve..."
+                        placeholder={hero.searchPlaceholder}
                         className="w-full h-12 pl-10 pr-4 bg-surface border border-border-strong text-sm font-medium text-primary placeholder:text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/15"
                       />
                     </div>
@@ -100,7 +95,7 @@ export function HomeHero() {
                   <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted mr-1">
                     Quick:
                   </span>
-                  {quickTags.map((tag) => (
+                  {hero.quickTags.map((tag) => (
                     <Link
                       key={tag}
                       href={`/products?search=${encodeURIComponent(tag)}`}
@@ -114,17 +109,27 @@ export function HomeHero() {
 
               {/* Action row */}
               <div className="flex flex-wrap items-center gap-3">
-                <Link href="/rfq" className="btn-primary h-11 px-6">
-                  Submit RFQ <ArrowUpRight className="h-4 w-4" />
+                <Link href={hero.primaryCta.href} className="btn-primary h-11 px-6">
+                  {hero.primaryCta.label} <ArrowUpRight className="h-4 w-4" />
                 </Link>
-                <Link href="/products" className="btn-outline h-11 px-6">
-                  Browse Full Catalogue
+                <Link href={hero.secondaryCta.href} className="btn-outline h-11 px-6">
+                  {hero.secondaryCta.label}
                 </Link>
                 <span className="hidden sm:inline-flex items-center gap-2 ml-auto font-mono text-[11px] text-muted-foreground">
                   <span className="h-1.5 w-1.5 bg-[#16a34a]" aria-hidden="true" />
                   Typical reply &lt; 24 hrs
                 </span>
               </div>
+
+              {/* Bullets from copy */}
+              <ul className="grid sm:grid-cols-3 gap-2 pt-4 border-t border-border">
+                {hero.bullets.map((b) => (
+                  <li key={b} className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <span className="mt-1.5 h-1.5 w-1.5 bg-accent shrink-0" aria-hidden="true" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {/* RIGHT 5-col Stacked Media + Spec Box Grid */}
@@ -200,23 +205,26 @@ export function HomeHero() {
 
           {/* Bottom 4-column Proof Ledger Strip */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border border-t border-border">
-            {proofBar.map((item) => (
-              <div
-                key={item.code}
-                className="bg-surface px-5 py-4 flex items-center gap-4 hover:bg-surface-alt transition-colors"
-              >
-                <div className="w-10 h-10 border border-border bg-background flex items-center justify-center shrink-0">
-                  <item.icon className="h-4.5 w-4.5 text-accent" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] font-semibold text-accent">{item.code}</span>
-                    <p className="text-[13px] font-bold text-primary truncate">{item.label}</p>
+            {hero.proofBar.map((item, idx) => {
+              const Icon = proofIcons[idx] ?? ShieldCheck;
+              return (
+                <div
+                  key={item.code}
+                  className="bg-surface px-5 py-4 flex items-center gap-4 hover:bg-surface-alt transition-colors"
+                >
+                  <div className="w-10 h-10 border border-border bg-background flex items-center justify-center shrink-0">
+                    <Icon className="h-4.5 w-4.5 text-accent" />
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5 truncate">{item.value}</p>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] font-semibold text-accent">{item.code}</span>
+                      <p className="text-[13px] font-bold text-primary truncate">{item.label}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5 truncate">{item.value}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

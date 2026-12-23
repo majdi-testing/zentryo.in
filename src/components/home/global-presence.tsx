@@ -1,6 +1,7 @@
-'use client';
+﻿'use client';
 
 import { Globe, MapPin, Clock, FileCheck } from 'lucide-react';
+import { homeContent } from '@/content/home';
 
 const stats = [
   { icon: Globe, value: 'Global', label: 'Export supply reach' },
@@ -19,16 +20,15 @@ const regions = [
 ];
 
 export function GlobalPresence() {
+  const { global } = homeContent;
   return (
     <section className="bg-background border-b border-border py-14 lg:py-20">
       <div className="container-shell">
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5">
-            <p className="section-kicker mb-3">Global Supply · 09</p>
-            <h2 className="section-title">Dispatching across industrial corridors.</h2>
-            <p className="section-desc mt-4">
-              Operating out of New Delhi with export documentation and freight support for domestic plants and overseas industrial buyers.
-            </p>
+            <p className="section-kicker mb-3">{global.kicker}</p>
+            <h2 className="section-title">{global.title}</h2>
+            <p className="section-desc mt-4">{global.description}</p>
             <div className="mt-7 grid grid-cols-2 gap-px bg-border border border-border">
               {stats.map((s) => (
                 <div key={s.label} className="bg-surface p-5">
