@@ -22,7 +22,6 @@ import {
   faqSchema,
   howToSourcingSchema,
 } from '@/lib/seo';
-import { getCatalogStats } from '@/lib/catalog/db';
 
 const HOME_FAQS = [
   {
@@ -44,10 +43,10 @@ const HOME_FAQS = [
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
-  const stats = getCatalogStats();
   return buildPageMetadata({
-    title: 'Gas Turbine Spare Parts, Industrial Automation & OEM Components Supplier',
-    description: `Search ${stats.productCount.toLocaleString('en-US')}+ verified gas turbine spare parts (GE LM2500, Frame 6B, Siemens V94.2), PLC automation modules, bearings, valves, and Bently Nevada instrumentation. Global B2B RFQ desk in New Delhi, India.`,
+    title: { absolute: 'Industrial Spare Parts Supplier | OEM & MRO Components – ZENTRY' },
+    description:
+      'ZENTRYO supplies industrial spare parts, OEM components and MRO products for power generation, oil & gas, marine and manufacturing industries. Explore our catalogue or request a quote.',
     path: '/',
     keywords: [
       ...siteConfig.shortTailKeywords,

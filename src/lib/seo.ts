@@ -10,7 +10,7 @@ export function absoluteUrl(path: string): string {
 }
 
 export interface PageMetadataInput {
-  title: string;
+  title: Metadata['title'];
   description: string;
   path: string;
   keywords?: string[];
@@ -38,8 +38,21 @@ export function buildPageMetadata({
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const imageUrl = absoluteUrl(image || siteConfig.ogImage);
-  const alt = imageAlt || `${siteConfig.name} — ${title}`;
-  const ogTitle = /ZENTRYO/i.test(title) ? title : `${title} | ${siteConfig.name}`;
+  const isAbsoluteTitle =
+    typeof title === 'object' && title !== null && 'absolute' in title;
+  const titleText =
+    typeof title === 'string'
+      ? title
+      : isAbsoluteTitle
+        ? String((title as { absolute?: string }).absolute ?? siteConfig.name)
+        : title && typeof title === 'object' && 'default' in title
+          ? String((title as { default?: string }).default ?? siteConfig.name)
+          : String(siteConfig.name);
+  const alt = imageAlt || `${siteConfig.name} — ${titleText}`;
+  const ogTitle =
+    isAbsoluteTitle || /ZENTRYO?/i.test(titleText)
+      ? titleText
+      : `${titleText} | ${siteConfig.name}`;
   const mergedKeywords = Array.from(
     new Set([...keywords, ...siteConfig.shortTailKeywords.slice(0, 8)])
   );

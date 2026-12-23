@@ -58,8 +58,8 @@ export function HomeHero() {
             <div className="lg:col-span-7 bg-surface p-6 sm:p-9 lg:p-12 flex flex-col justify-between gap-8">
               <div>
                 <p className="section-kicker mb-5">B2B Engineering &amp; Spare Parts Supply</p>
-                <h1 className="text-[clamp(2.35rem,5vw,4.25rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-primary max-w-[14ch] text-balance">
-                  Industrial parts, sourced right.
+                <h1 className="text-[clamp(2.35rem,5vw,4.25rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-primary max-w-[18ch] text-balance">
+                  Industrial Spare Parts Supplier for OEM &amp; MRO Components
                 </h1>
                 <p className="mt-5 text-[15px] sm:text-[16px] leading-[1.68] text-muted-foreground max-w-[54ch]">
                   Find automation modules, bearings, valves, hydraulics, and gas turbine spares against part numbers or full BOMs — backed by practical technical verification and export-ready delivery.
