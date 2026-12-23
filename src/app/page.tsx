@@ -14,6 +14,7 @@ import { FAQSection } from '@/components/home/faq';
 import { HomeContactForm } from '@/components/home/contact-form';
 import { getCategories, getCategoryTypes } from '@/lib/catalog/db';
 import { siteConfig } from '@/config/site';
+import { homeContent } from '@/content/home';
 import type { Metadata } from 'next';
 
 import {
@@ -23,32 +24,17 @@ import {
   howToSourcingSchema,
 } from '@/lib/seo';
 
-const HOME_FAQS = [
-  {
-    question: 'How do I request a quote for industrial or gas turbine spare parts?',
-    answer: 'Submit your part number, OEM brand, quantity, and delivery location on our RFQ page, or reach us directly via email (support@zentryo.in) or WhatsApp (+91 870-0198095).',
-  },
-  {
-    question: 'Can ZENTRYO source parts by OEM part number, NSN, or CAGE code?',
-    answer: 'Yes. Search 93,600+ indexed part numbers across GE, Siemens, Pratt & Whitney, Bently Nevada, Woodward, ABB, Honeywell, and SKF — or send us any NSN, CAGE code, or nameplate photo.',
-  },
-  {
-    question: 'Do you supply genuine OEM and equivalent replacement components?',
-    answer: 'Yes. We supply genuine OEM components as well as verified equivalent aftermarket options depending on your budget, criticality, and lead-time requirements.',
-  },
-  {
-    question: 'Which countries does ZENTRYO export to?',
-    answer: 'From New Delhi, India, we export globally to the Middle East (UAE, Saudi Arabia, Oman, Qatar), Southeast Asia, Africa, Europe, and North America under EXW, FOB, CIF, or DDP Incoterms.',
-  },
-];
+const HOME_FAQS = homeContent.faq.items;
 
 export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = homeContent;
   return buildPageMetadata({
-    title: { absolute: 'Industrial Spare Parts Supplier | OEM & MRO Components – ZENTRY' },
-    description:
-      'ZENTRYO supplies industrial spare parts, OEM components and MRO products for power generation, oil & gas, marine and manufacturing industries. Explore our catalogue or request a quote.',
-    path: '/',
+    title: { absolute: seo.title },
+    description: seo.description,
+    path: seo.path,
     keywords: [
+      seo.primaryKeyword,
+      ...seo.secondaryKeywords,
       ...siteConfig.shortTailKeywords,
       ...siteConfig.longTailKeywords,
     ],
@@ -82,16 +68,16 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <HomeHero />
-      <TrustedBrands />
-      <CategoriesSection categories={categories} />
       <ProductRange />
-      <WhyChooseUs />
-      <IndustriesSection />
-      <FeaturedProducts />
+      <CategoriesSection categories={categories} />
+      <TrustedBrands />
       <SolutionsSection />
+      <IndustriesSection />
+      <WhyChooseUs />
       <OurProcess />
       <QualityAssurance />
       <GlobalPresence />
+      <FeaturedProducts />
       <TestimonialsSection />
       <FAQSection />
       <HomeContactForm />

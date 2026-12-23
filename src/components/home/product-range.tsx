@@ -1,69 +1,49 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, Wrench, Cpu, Gauge, Cog, Droplets, Zap, Fan, Factory } from 'lucide-react';
-
-const ranges = [
-  { code: 'RNG-01', icon: Cpu, title: 'Automation & Controls', desc: 'PLC modules, HMI panels, drives, industrial sensors, and control cabinet hardware.', href: '/products/automation' },
-  { code: 'RNG-02', icon: Cog, title: 'Bearings & Driveline', desc: 'Ball, roller, mounted bearings, precision couplings, gears, and transmission parts.', href: '/products/bearings' },
-  { code: 'RNG-03', icon: Gauge, title: 'Valves & Flow Control', desc: 'Gate, globe, ball, butterfly, check, control, and pressure-relief valves.', href: '/products/valves' },
-  { code: 'RNG-04', icon: Fan, title: 'Turbine & Rotating Parts', desc: 'Gas & steam turbine spares, fuel nozzles, mechanical seals, and auxiliary kits.', href: '/products/gas-turbine-parts' },
-  { code: 'RNG-05', icon: Droplets, title: 'Hydraulics & Pneumatics', desc: 'Pumps, cylinders, manifolds, FRL units, solenoids, and high-pressure fittings.', href: '/products/hydraulics-pneumatics' },
-  { code: 'RNG-06', icon: Zap, title: 'Electrical Components', desc: 'Switchgear, protection relays, transformers, connectors, and wiring hardware.', href: '/products/electrical' },
-  { code: 'RNG-07', icon: Wrench, title: 'MRO & OEM Spares', desc: 'Scheduled maintenance consumables and hard-to-find plant replacement items.', href: '/products' },
-  { code: 'RNG-08', icon: Factory, title: 'Sector-Matched Supply', desc: 'Tailored sourcing desks for power, oil & gas, marine, chemical, and mining.', href: '/industries' },
-];
+import { ArrowUpRight } from 'lucide-react';
+import { homeContent } from '@/content/home';
 
 export function ProductRange() {
+  const { intro } = homeContent;
   return (
     <section className="bg-background border-b border-border py-14 lg:py-20">
       <div className="container-shell">
-        <div className="border border-border bg-border grid lg:grid-cols-12 gap-px">
-          {/* Left Dark Anchor Box */}
-          <div className="lg:col-span-4 bg-surface-dark text-white p-7 sm:p-9 flex flex-col justify-between gap-8">
+        <div className="border border-border bg-surface grid lg:grid-cols-12 gap-0">
+          <div className="lg:col-span-5 p-7 sm:p-9 lg:p-10 border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between gap-8">
             <div>
-              <p className="section-kicker-dark mb-4">Supply Scope · 02</p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.06] text-white">
-                One desk for critical plant parts.
+              <p className="section-kicker mb-4">{intro.kicker}</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-primary text-balance">
+                {intro.title}
               </h2>
-              <p className="mt-4 text-sm leading-7 text-[#a9aeb7]">
-                From a single emergency replacement to a consolidated project BOM, we source across mechanical, electrical, instrumentation, and rotating equipment lines.
-              </p>
             </div>
-            <div className="space-y-2.5 pt-6 border-t border-border-dark">
-              <Link href="/products" className="btn-primary w-full justify-between">
-                <span>Full Product Catalogue</span>
-                <ArrowUpRight className="h-4 w-4" />
+            <div className="flex flex-wrap gap-3">
+              <Link href="/products" className="btn-primary h-11 px-6">
+                Explore Industrial Spare Parts <ArrowUpRight className="h-4 w-4" />
               </Link>
-              <Link href="/rfq" className="btn-outline-dark w-full justify-between">
-                <span>Send BOM / Requirement</span>
-                <ArrowUpRight className="h-4 w-4" />
+              <Link href="/rfq" className="btn-outline h-11 px-6">
+                Request a Quote
               </Link>
             </div>
           </div>
-
-          {/* Right 2x4 Hairline Capability Matrix */}
-          <div className="lg:col-span-8 grid sm:grid-cols-2 gap-px bg-border">
-            {ranges.map((r) => (
-              <Link
-                key={r.code}
-                href={r.href}
-                className="group bg-surface p-6 flex flex-col justify-between gap-4 hover:bg-surface-alt transition-colors"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-muted-foreground">
-                    {r.code}
-                  </span>
-                  <r.icon className="h-4.5 w-4.5 text-accent" />
-                </div>
-                <div>
-                  <h3 className="text-[16px] font-bold tracking-[-0.015em] text-primary group-hover:text-accent transition-colors">
-                    {r.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{r.desc}</p>
-                </div>
-              </Link>
+          <div className="lg:col-span-7 p-7 sm:p-9 lg:p-10 flex flex-col justify-center gap-5">
+            {intro.description.map((para) => (
+              <p key={para.slice(0, 40)} className="text-[15px] sm:text-base leading-7 text-muted-foreground">
+                {para}
+              </p>
             ))}
+            <div className="mt-2 grid sm:grid-cols-3 gap-px bg-border border border-border">
+              {[
+                { label: 'OEM & Aftermarket', value: 'Multi-brand' },
+                { label: 'Part-Number Based', value: 'BOM / RFQ' },
+                { label: 'Supply Support', value: 'Global' },
+              ].map((s) => (
+                <div key={s.label} className="bg-surface-alt px-4 py-4">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{s.label}</p>
+                  <p className="mt-1 text-sm font-bold text-primary">{s.value}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
